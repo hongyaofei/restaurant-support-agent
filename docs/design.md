@@ -1,6 +1,6 @@
 # Design: Restaurant Customer Support Agent
 
-**Version:** 1.7 (approved) · **Date:** 2026-12-20
+**Version:** 1.8 (approved) · **Date:** 2026-12-20
 
 This document states **how** the agent is built. What it must and must not do is defined in `docs/requirements.md` and referred to here by rule ID. Data trust decisions are in `docs/data_validation_decisions.md`; the order of work is in `plan.md`.
 
@@ -20,7 +20,7 @@ The only third-party dependency is the model provider's SDK (Anthropic). Everyth
 | Module | Responsibility | Main interface | Requirements |
 |---|---|---|---|
 | `support_agent/data.py` | Load the CSV read-only, merge identical rows, set trust flags | `load(path) -> Dataset` | DAT-1 to DAT-4, DAT-7 to DAT-9 |
-| `support_agent/lookup.py` | Find IDs in a message; look up one order or customer | `extract_ids(text)`, `id_only(text)`, `lookup(dataset, id) -> ToolResult` | FR-1, LKP, ORD-2, ORD-4 |
+| `support_agent/lookup.py` | Find IDs in a message; look up one order or customer | `extract_ids(text)`, `id_only(text) -> id or None`, `lookup_ids(dataset, text)`, `lookup(dataset, id) -> ToolResult` | FR-1, LKP, ORD-2, ORD-4 |
 | `support_agent/filters.py` | One-condition retrieval | `filter_orders(dataset, field, value) -> ToolResult` | FR-2, FLT |
 | `support_agent/stats.py` | Counts and sums | `statistics(dataset, metric, group_by) -> ToolResult` | FR-3, STA |
 | `support_agent/quality.py` | Data-quality listing | `list_issues(dataset) -> ToolResult` | FR-4, DAT-10 |
@@ -30,7 +30,7 @@ The only third-party dependency is the model provider's SDK (Anthropic). Everyth
 | `support_agent/texts.py` | Detect the language; every fixed text and note in Chinese and English | `language(message, previous)`, `render(item, lang)` | ANS-2, ANS-4, ANS-5 |
 | `support_agent/trace.py` | Append trace events; the one function that writes to a log | `event(session, turn, event_name, **data)` | FR-7, LOG |
 | `support_agent/llm.py` | The only function that calls the model | `call(system, messages, tools) -> ModelResponse` or `ModelFailure` | OUT-3 |
-| `support_agent/tools.py` | Tool schemas; validate arguments and dispatch | `SCHEMAS`, `run(name, args, turn) -> ToolResult` | FR-1 to FR-6, LKP-4 |
+| `support_agent/tools.py` | Tool schemas; validate arguments and dispatch | `SCHEMAS`, `run(name, args, turn) -> ToolResult`, `record_food_safety(turn)` | FR-1 to FR-6, LKP-4 |
 | `support_agent/agent.py` | One turn of the conversation; session state; load prompt and skills | `Agent.handle(message) -> reply` | FR-8, FS-11 |
 | `support_agent/__main__.py` | Command-line loop | `python -m support_agent` | FS-12 |
 | `tools/validate_data.py` | Offline validation report | writes `docs/data_validation_report.md` | FR-9 |
@@ -93,7 +93,7 @@ All tools are read-only except `report_food_safety`, which only appends to its l
 | `get_statistics` | `stats.py` | `metric`: order_count, status_counts, total_sum or refund_sum; `group_by`: none, restaurant, channel or city | `metric`, `group_by`. **No values.** | Values (R-12, R-13), exclusions, merge, records without ID; cancelled portion for `total_sum` (STA-6) | Unknown metric or group: allowed values returned |
 | `list_data_issues` | `quality.py` | none | Number of flagged records and of merges | The full listing (DAT-10) | — |
 | `report_issue` | `advice.py` | `categories`: refund_or_billing, missing_or_wrong_item, not_received_or_late, food_quality, other | `{"noted": true}` | Next-step sentences (R-7) | Unknown category: allowed values returned |
-| `report_food_safety` | `escalation.py` | none | `{"recorded": true}`, **no case number** | R-6, and R-8 if needed | If the log cannot be written, the turn fails with R-3 and the error is logged |
+| `report_food_safety` | `escalation.py` | none | `{"recorded": true}`, **no case number** | None: the case number is kept in the turn, and `agent` appends R-6, and R-8 if needed | If the log cannot be written, the turn fails with R-3 and the error is logged |
 
 `filter_orders` ignores case and surrounding spaces in `value`; otherwise the match is exact. Order IDs are listed in the order of the source file.
 
@@ -103,9 +103,9 @@ All tools are read-only except `report_food_safety`, which only appends to its l
 
 1. **Exit command** (`exit`, `quit`, `退出`), end of input or interrupt ends the session (FS-12).
 2. Log the question. `texts.language` decides the language once for this turn.
-3. `lookup.extract_ids` and `lookup.id_only` read the message.
+3. `lookup.lookup_ids` and `lookup.id_only` read the message.
 4. **Waiting record** (R-8 was sent last turn): if the message is ID-only, add it to that record, reply R-9 and end the turn without calling the model. Otherwise drop the wait.
-5. **Keyword match.** If it fires, write the food-safety record now.
+5. **Keyword match.** If it fires, write the food-safety record now, with the same function the tool uses (`tools.record_food_safety`).
 6. **Build the model input:** system prompt and skills, the message, and the reply language. If the message is ID-only and the previous message had no lookup ID, the previous message is included (LKP-8).
 7. **Model loop:** run requested tools, return their views, collect their notes; stop at a text reply. At most 5 rounds, after which the turn counts as a model failure. One message gives at most one food-safety record: if step 5 already wrote it, `report_food_safety` adds nothing.
 8. **Model failure** (timeout, API error, refusal, truncated reply): if the keyword matched, reply R-4 alone; otherwise R-3, followed by everything code has already collected.
@@ -172,7 +172,7 @@ Credentials, request headers and model-internal reasoning are never written (LOG
 
 ## 9. Model, prompt and skills
 
-- `llm.py` holds the model ID (Haiku 5.5 tier), a 30-second timeout and one retry. The API key is read from an environment variable.
+- `llm.py` holds the model ID (Haiku 5.5 tier), a 30-second timeout and one retry. Effort is `medium`, and `max_tokens` is 16,000, a limit that also covers the model's thinking; both are reviewed with the evaluation results. The API key is read from an environment variable; without it no request is sent and the call is a model failure.
 - At startup `agent.py` reads `support_agent/prompt.txt`, `support_agent/skills/food-safety.md` and `support_agent/skills/issue-handling.md` and joins them into the system prompt. A missing file stops the program.
 - The prompt and skills cover the **[E]** rules. They do not repeat limits enforced in code or the fixed sentences.
 

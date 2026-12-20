@@ -8,6 +8,9 @@ from support_agent.data import SNAPSHOT, Dataset, Record, ToolResult, record_not
 UNFINISHED = ("Pending", "Preparing", "Out for Delivery")
 TIME_FIELDS = ("order_created_at", "estimated_delivery_at", "delivered_at")
 ID_TOKEN = re.compile(r"(?<![A-Za-z0-9])[TC][0-9]+(?![A-Za-z0-9])", re.IGNORECASE)
+ID_ONLY = re.compile(
+    r"\W*(?:订单号是|订单号|客户号是|客户号|order\s+number\s+is|order\s+ID|customer\s+ID)?\W*"
+    r"(?<![A-Za-z0-9])([TC][0-9]+)\W*", re.IGNORECASE)
 
 
 def extract_ids(text: str) -> tuple[list[str], list[str]]:
@@ -15,6 +18,23 @@ def extract_ids(text: str) -> tuple[list[str], list[str]]:
     exist in the data, so that a wrong one can be answered with "not found"."""
     found = list(dict.fromkeys(token.upper() for token in ID_TOKEN.findall(text)))
     return [i for i in found if i[0] == "T"], [i for i in found if i[0] == "C"]
+
+
+def id_only(text: str) -> str | None:
+    """The ID, if the message is one ID and nothing else apart from punctuation
+    and a fixed prefix such as "订单号是" or "order number is"."""
+    found = ID_ONLY.fullmatch(text)
+    return found.group(1).upper() if found else None
+
+
+def lookup_ids(dataset: Dataset, text: str) -> list[str]:
+    """The IDs this message may look up: its order IDs or, without any, its
+    customer IDs. The customer of a record without an order ID always counts."""
+    order_ids, customer_ids = extract_ids(text)
+    if not order_ids:
+        return customer_ids
+    return order_ids + [c for c in customer_ids if any(
+        not record.values["order_id"] for record in dataset.by_customer_id.get(c, ()))]
 
 
 def normalise(text: str) -> str:

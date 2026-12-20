@@ -7,9 +7,9 @@ or cancel an order.
 
 **Status:** in development. Data loading, the field-level trust checks, the
 data validation tool, order lookup, filtered retrieval, statistics, the
-data-quality listing, the output check, food-safety records, next-step advice
-and the trace log are done. The language model is not connected yet, so the agent
-itself cannot be run.
+data-quality listing, the output check, food-safety records, next-step advice,
+the trace log, the language-model call and its tool definitions are done. The
+conversation loop is not written yet, so the agent itself cannot be run.
 
 ## Development
 
@@ -26,11 +26,13 @@ python3.13 -m venv .venv
 ## Code layout
 
 - `support_agent/`: the agent
-  - Functions the language model will be able to call as tools: `lookup.py` (one
+  - Functions the language model can call as tools: `lookup.py` (one
     order), `filters.py` (orders matching a condition), `stats.py` (counts and
     totals), `quality.py` (records that cannot be fully relied on),
     `escalation.py` (food-safety records, written to a local log), `advice.py`
     (the next step for a customer issue)
+  - Language model: `llm.py` (the model call), `tools.py` (describes the tools
+    to the model, checks its requests and runs them)
   - Shared code: `data.py` (loads the data and marks unreliable fields),
     `texts.py` (fixed sentences in Chinese and English), `guard.py` (checks the
     numbers and IDs in a reply), `trace.py` (local log of every run)

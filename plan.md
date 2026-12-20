@@ -1,6 +1,6 @@
 # Development Plan: Restaurant Customer Support Agent
 
-**Version:** 2.14 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
+**Version:** 2.15 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
 
 ## 1. How this plan is used
 
@@ -225,7 +225,7 @@ All modules in this phase are plain Python using the standard library. Each step
 - **Output:** the modules and tests.
 - **Done when:** the stub-driven tests cover every tool call path; a timeout, API error, refusal or truncated reply is returned as a model failure, never as an answer; an ID that does not appear in the current message is discarded.
 - **Verify:** tests with the stub; one live smoke test.
-- **Status:** Not started
+- **Status:** Done (2026-12-20): in the live smoke test the model asked for the right tool with the right order ID.
 
 **3.3 Agent loop and command-line interface**
 - **Do:** the loop and command line: read input, run the food-safety keyword match, call the model, run tools, apply the output check, append the texts added by code, write trace events. Rules: ANS-2, ANS-4, ANS-5, ANS-6, FLT-2, FLT-12, STA-8, LKP-4, LKP-6 (reply R-1), LKP-8, FS-3, FS-4, FS-7, FS-8, FS-11, FS-12, OUT-2, OUT-3, OUT-4; replies R-2, R-3, R-4, R-6, R-8, R-9.
@@ -341,6 +341,7 @@ All modules in this phase are plain Python using the standard library. Each step
 | 2026-12-19 | One module holds the language rule and every fixed text | design section 2 |
 | 2026-12-19 | Model call: 30-second timeout, one retry, at most five tool rounds per turn; tests use `unittest` | design sections 5, 9, 10 |
 | 2026-12-20 | `requirements.txt` pins the SDK and all of its dependencies, so that a reinstall gives the tested versions | step 3.1 |
+| 2026-12-20 | Model settings: effort `medium` and `max_tokens` 16,000 to start with, reviewed with the evaluation results | design section 9 |
 
 ## 5. Open items
 
@@ -366,3 +367,4 @@ All modules in this phase are plain Python using the standard library. Each step
 | 2026-12-20 | v2.12: step 2.9 completed; all steps of Phase 2 are done, gate G2 is next. |
 | 2026-12-20 | v2.13: gate G2 passed. |
 | 2026-12-20 | v2.14: step 3.1 completed. |
+| 2026-12-20 | v2.15: step 3.2 completed; model settings added to the design (1.8), and the food-safety lines are appended by `agent.py` instead of being returned by the tool. |
