@@ -32,21 +32,25 @@ def check(reply: str, views: list[dict]) -> list[str]:
     return list(dict.fromkeys(unsupported))
 
 
-def mixed_language(reply: str, lang: str, data_words: set[str]) -> list[str]:
+def mixed_language(reply: str, lang: str, allowed: set[str]) -> list[str]:
     """Chinese in an English reply, or English words in a Chinese one, apart from
-    words that come from the order records."""
+    the allowed ones: words of the order records and of the asker's message."""
     if lang == "en":
         found = CHINESE.findall(reply)
     else:
-        found = [word for word in ENGLISH.findall(reply) if word.lower() not in data_words]
+        found = [word for word in ENGLISH.findall(reply) if word.lower() not in allowed]
     return list(dict.fromkeys(found))
+
+
+def english_words(text: str) -> set[str]:
+    return {word.lower() for word in ENGLISH.findall(text)}
 
 
 def words_in_data(dataset: Dataset) -> set[str]:
     """Every English word in the values and column names of the records."""
-    return {word.lower() for record in dataset.records
+    return {word for record in dataset.records
             for item in record.values.items() for text in item
-            for word in ENGLISH.findall(text)}
+            for word in english_words(text)}
 
 
 def needs_amount_note(reply: str, totals: list[str]) -> bool:

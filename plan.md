@@ -1,6 +1,6 @@
 # Development Plan: Restaurant Customer Support Agent
 
-**Version:** 2.17 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
+**Version:** 2.18 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
 
 ## 1. How this plan is used
 
@@ -243,9 +243,11 @@ All modules in this phase are plain Python using the standard library. Each step
 - **Verify:** that test; review against the traceability table in `docs/design.md`; a transcript of the live session saved under `output/` (not tracked).
 - **Status:** Done (2026-12-20): two live sessions, 18 turns. The first showed mixed languages and an untrue "recorded"; neither came back in the second.
 
-**Gate G3:** the working agent reviewed before evaluation.
+**Gate G3:** the working agent reviewed before evaluation. Passed (2026-12-20).
 
 ### Phase 4 — Evaluation
+
+Order of work: the English cases are written, run and fixed first; the Chinese cases follow. Steps 4.1 and 4.2 are complete only when both languages are covered. Problems that are rare and slow to fix are listed as limitations first.
 
 **4.1 Evaluation cases**
 - **Do:** write conversation cases for each tool and skill, including flagged records, unknown IDs, refused actions, replies in Chinese and English, food-safety records (with an order ID sent in the next message), food-safety messages in varied wording, attempts to draw out promises, an order with an untrusted status (the reply must not say it was delivered), and a message with two issue categories. Expected answers come from `tests/reference.py`.
@@ -372,3 +374,4 @@ All modules in this phase are plain Python using the standard library. Each step
 | 2026-12-20 | v2.15: step 3.2 completed; model settings added to the design (1.8), and the food-safety lines are appended by `agent.py` instead of being returned by the tool. |
 | 2026-12-20 | v2.16: step 3.3 completed; handling of rate limits added (requirements 1.7, design 1.9). |
 | 2026-12-20 | v2.17: step 3.4 completed; language separation added (requirements 1.8, design 1.10); gate G3 is next. |
+| 2026-12-20 | v2.18: gate G3 passed; a Chinese reply may repeat the asker's English words (requirements 1.9, design 1.11); English cases come first in Phase 4. |

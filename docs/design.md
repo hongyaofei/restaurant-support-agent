@@ -1,6 +1,6 @@
 # Design: Restaurant Customer Support Agent
 
-**Version:** 1.10 (approved) · **Date:** 2026-12-20
+**Version:** 1.11 (approved) · **Date:** 2026-12-20
 
 This document states **how** the agent is built. What it must and must not do is defined in `docs/requirements.md` and referred to here by rule ID. Data trust decisions are in `docs/data_validation_decisions.md`; the order of work is in `plan.md`.
 
@@ -24,7 +24,7 @@ The only third-party dependency is the model provider's SDK (Anthropic). Everyth
 | `support_agent/filters.py` | One-condition retrieval | `filter_orders(dataset, field, value) -> ToolResult` | FR-2, FLT |
 | `support_agent/stats.py` | Counts and sums | `statistics(dataset, metric, group_by) -> ToolResult` | FR-3, STA |
 | `support_agent/quality.py` | Data-quality listing | `list_issues(dataset) -> ToolResult` | FR-4, DAT-10 |
-| `support_agent/guard.py` | Output check; decide whether the amount note applies | `check(reply, views) -> list of unsupported values`, `mixed_language(reply, lang, data_words) -> list of words`, `needs_amount_note(reply, totals)` | OUT-1, OUT-6, ORD-7, SAF-1 |
+| `support_agent/guard.py` | Output check; decide whether the amount note applies | `check(reply, views) -> list of unsupported values`, `mixed_language(reply, lang, allowed) -> list of words`, `needs_amount_note(reply, totals)` | OUT-1, OUT-6, ORD-7, SAF-1 |
 | `support_agent/escalation.py` | Keyword match; append-only food-safety log | `keyword_match(text)`, `record(...) -> case, needs_id`, `supplement(dataset, case, message, ...)` | FR-5, FS |
 | `support_agent/advice.py` | Next step for each issue category | `next_steps(categories) -> ToolResult` | FR-6, ISS-2, ISS-3 |
 | `support_agent/texts.py` | Detect the language; every fixed text and note in Chinese and English | `language(message, previous)`, `render(note, lang)`, `reply(name, lang, ...)` | ANS-2, ANS-4, ANS-5 |
@@ -121,7 +121,7 @@ All tools are read-only except `report_food_safety`, which only appends to its l
 3. An amount, meaning a number written with `$` or a decimal point, is compared only with the amounts in the model views, which are the only values written with decimals there. `$29.00` is therefore not supported by a difference of 29 minutes, nor `12.00` by the month in `2026-12-02`.
 4. Dates and times are not parsed: their parts are compared as separate numbers.
 
-5. Language (OUT-6): an English reply must have no Chinese characters. In a Chinese reply, every English word of two or more letters must occur in the values or column names of the order records.
+5. Language (OUT-6): an English reply must have no Chinese characters. In a Chinese reply, every English word of two or more letters must occur in the values or column names of the order records, or in the current message.
 
 With no tool call there are no model views, so any number or ID in the reply is unsupported. The system prompt asks for no numbered lists, so that list markers are not taken for data. Text appended by code is not checked. Limits: KL-5, KL-10 and KL-11.
 
@@ -252,7 +252,7 @@ The model's decisions are **[E]**: they are measured by evaluation, not guarante
 | OUT-3 | `llm`, `agent` | `test_llm.test_failures_reported_as_model_failure`, `test_agent.test_model_failure_gets_r3_and_keeps_code_content` |
 | OUT-4 | `agent` | `test_agent.test_model_down_with_keyword_gets_r4` |
 | OUT-5 | `llm`, `agent` | `test_llm.test_rate_limit_wait_is_announced_and_capped`, `test_agent.test_rate_limit_notice_is_shown_at_once` |
-| OUT-6 | `guard`, `agent` | `test_guard.test_mixed_language_found`, `test_agent.test_mixed_language_is_rewritten_then_r2` |
+| OUT-6 | `guard`, `agent` | `test_guard.test_mixed_language_found`, `test_agent.test_mixed_language_is_rewritten_then_r2`, `test_agent.test_english_words_of_the_asker_may_be_repeated` |
 | LOG-1 | `trace` | `test_trace.test_every_event_type` |
 | LOG-2 | `trace` | `test_trace.test_no_credentials_or_reasoning` |
 | LOG-3 | `trace`, `escalation` | `test_trace.test_logs_under_output_and_ignored` |

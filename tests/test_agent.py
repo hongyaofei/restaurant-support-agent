@@ -206,6 +206,16 @@ class AgentTest(unittest.TestCase):
         self.assertEqual(self.ask("T101 到了吗", calls, say("T101 has arrived。"),
                                   say("T101 已送达。")), "T101 已送达。")
 
+    def test_english_words_of_the_asker_may_be_repeated(self):
+        body = "您反映 Burger 是凉的。"
+        self.assertEqual(self.ask("我的 burger 是凉的", say(body)), body)
+        # Only the words of this message, and only in a Chinese reply.
+        self.assertEqual(self.ask("送来是凉的", say(body), say("您反映食物是凉的。")),
+                         "您反映食物是凉的。")
+        self.assertEqual(self.ask("my burger was cold", say("Your 汉堡 was cold."),
+                                  say("You reported a cold burger.")),
+                         "You reported a cold burger.")
+
     def test_rewrite_that_passes_is_sent(self):
         reply = self.ask("status of T101?", use("lookup_order", id="T101"),
                          say("T102 was delivered."), say("T101 was delivered."))

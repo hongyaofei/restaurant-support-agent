@@ -96,6 +96,7 @@ class Agent:
         Returns the body of the reply, or None on a model failure."""
         ids = lookup_ids(self.dataset, turn.message)
         messages = [{"role": "user", "content": model_input(turn, lang)}]
+        allowed_words = self.data_words | guard.english_words(turn.message)
         rounds = 0
         rewritten = False
         while True:
@@ -124,7 +125,7 @@ class Agent:
                 return texts.reply("one_order_only", lang)
 
             unsupported = guard.check(response.text, [result.view for result in results])
-            mixed = guard.mixed_language(response.text, lang, self.data_words)
+            mixed = guard.mixed_language(response.text, lang, allowed_words)
             self.decide("output_check", text=response.text, unsupported=unsupported, mixed=mixed)
             if not unsupported and not mixed:
                 return response.text
