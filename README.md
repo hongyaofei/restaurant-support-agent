@@ -7,8 +7,8 @@ or cancel an order.
 
 **Status:** in development. Data loading, the field-level trust checks, the
 data validation tool, order lookup, filtered retrieval, statistics, the
-data-quality listing, the output check and food-safety records are done. The
-agent itself cannot be run yet.
+data-quality listing, the output check, food-safety records and next-step advice
+are done. The agent itself cannot be run yet.
 
 ## Development
 
@@ -27,7 +27,8 @@ python3.13 -m venv .venv
   - Functions the language model will be able to call as tools: `lookup.py` (one
     order), `filters.py` (orders matching a condition), `stats.py` (counts and
     totals), `quality.py` (records that cannot be fully relied on),
-    `escalation.py` (food-safety records, written to a local log)
+    `escalation.py` (food-safety records, written to a local log), `advice.py`
+    (the next step for a customer issue)
   - Shared code: `data.py` (loads the data and marks unreliable fields),
     `texts.py` (fixed sentences in Chinese and English), `guard.py` (checks the
     numbers and IDs in a reply)

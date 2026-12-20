@@ -1,6 +1,6 @@
 # Design: Restaurant Customer Support Agent
 
-**Version:** 1.5 (approved) · **Date:** 2026-12-20
+**Version:** 1.6 (approved) · **Date:** 2026-12-20
 
 This document states **how** the agent is built. What it must and must not do is defined in `docs/requirements.md` and referred to here by rule ID. Data trust decisions are in `docs/data_validation_decisions.md`; the order of work is in `plan.md`.
 
@@ -26,7 +26,7 @@ The only third-party dependency is the model provider's SDK (Anthropic). Everyth
 | `support_agent/quality.py` | Data-quality listing | `list_issues(dataset) -> ToolResult` | FR-4, DAT-10 |
 | `support_agent/guard.py` | Output check; decide whether the amount note applies | `check(reply, views) -> list of unsupported values`, `needs_amount_note(reply, totals)` | OUT-1, ORD-7, SAF-1 |
 | `support_agent/escalation.py` | Keyword match; append-only food-safety log | `keyword_match(text)`, `record(...) -> case, needs_id`, `supplement(case, ...)` | FR-5, FS |
-| `support_agent/advice.py` | Next-step sentence IDs for issue categories | `next_steps(categories) -> list` | FR-6, ISS-2, ISS-3 |
+| `support_agent/advice.py` | Next step for each issue category | `next_steps(categories) -> ToolResult` | FR-6, ISS-2, ISS-3 |
 | `support_agent/texts.py` | Detect the language; every fixed text and note in Chinese and English | `language(message, previous)`, `render(item, lang)` | ANS-2, ANS-4, ANS-5 |
 | `support_agent/trace.py` | Append trace events | `event(session, turn, kind, **data)` | FR-7, LOG |
 | `support_agent/llm.py` | The only function that calls the model | `call(system, messages, tools) -> ModelResponse` or `ModelFailure` | OUT-3 |
@@ -72,7 +72,7 @@ class ToolResult:
 class Note:
     kind: str         # flagged_record, merged, excluded, no_id_record, date_coverage,
                       # label_meaning, cancelled_in_sum, unknown_status_in_sum, condition, id_list, stat_values,
-                      # issue_listing
+                      # issue_listing, next_step
     params: dict
 ```
 

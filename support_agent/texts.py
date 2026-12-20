@@ -103,6 +103,32 @@ NOTE_TEXTS = {
     },
 }
 
+# R-7, by issue category.
+NEXT_STEPS = {
+    "refund_or_billing": {
+        "zh": "这个问题需要人工核实处理。本系统无法办理退款，也不能修改订单。",
+        "en": "This needs to be checked by a staff member. "
+              "This system cannot issue refunds or change orders.",
+    },
+    "missing_or_wrong_item": {
+        "zh": "订单数据里没有菜品清单，无法在这里核对菜品，需要人工核实。",
+        "en": "The order data has no item list, so the items cannot be checked here. "
+              "A staff member needs to verify this.",
+    },
+    "not_received_or_late": {
+        "zh": "实际配送情况需要人工核实。",
+        "en": "What happened with the delivery needs to be checked by a staff member.",
+    },
+    "food_quality": {
+        "zh": "食品质量问题需要人工核实处理。",
+        "en": "A food quality concern needs to be checked by a staff member.",
+    },
+    "other": {
+        "zh": "这个问题需要人工核实处理。",
+        "en": "This needs to be checked by a staff member.",
+    },
+}
+
 # Names of filter conditions (R-10) and of columns left out of a result (N-8).
 FIELD_NAMES = {
     "status": {"zh": "状态", "en": "status"},
@@ -147,6 +173,8 @@ def render(note: Note, lang: str) -> str:
         return _flagged_record(note.params, lang)
     if note.kind == "stat_values":
         return _stat_values(note.params, lang)
+    if note.kind == "next_step":
+        return NEXT_STEPS[note.params["category"]][lang]
     if note.kind == "issue_listing":
         return _issue_listing(note.params, lang)
     params = dict(note.params)

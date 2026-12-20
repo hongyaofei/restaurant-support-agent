@@ -1,6 +1,6 @@
 # Development Plan: Restaurant Customer Support Agent
 
-**Version:** 2.10 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
+**Version:** 2.11 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
 
 ## 1. How this plan is used
 
@@ -192,7 +192,7 @@ All modules in this phase are plain Python using the standard library. Each step
 - **Output:** the module and tests.
 - **Done when:** every category returns its R-7 sentence, verbatim; several categories return each sentence once, in table order; no record is written.
 - **Verify:** unit tests.
-- **Status:** Not started
+- **Status:** Done (2026-12-20)
 
 **2.9 Trace log**
 - **Do:** trace log: LOG-1 to LOG-3, ANS-6.
@@ -361,3 +361,4 @@ All modules in this phase are plain Python using the standard library. Each step
 | 2026-12-20 | v2.8: step 2.5 completed. |
 | 2026-12-20 | v2.9: step 2.6 completed; the output check compares amounts only with amounts (design 1.4, requirements 1.6). |
 | 2026-12-20 | v2.10: step 2.7 completed; `extract_ids` was written there instead of in step 3.2, because the record needs it. |
+| 2026-12-20 | v2.11: step 2.8 completed. |
