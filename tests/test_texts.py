@@ -33,6 +33,12 @@ class TextsTest(unittest.TestCase):
                 with self.subTest(name=name):
                     self.assertIn(f"| {versions['zh']} | {versions['en']} |", document)
 
+    def test_field_names_are_the_ones_in_the_requirements(self):
+        document = REQUIREMENTS.read_text(encoding="utf-8")
+        for name, versions in texts.FIELD_NAMES.items():
+            with self.subTest(name=name):
+                self.assertIn(f"{versions['zh']} / {versions['en']}", document)
+
 
 if __name__ == "__main__":
     unittest.main()

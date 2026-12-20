@@ -1,6 +1,6 @@
 # Design: Restaurant Customer Support Agent
 
-**Version:** 1.1 (approved) · **Date:** 2026-12-19
+**Version:** 1.2 (approved) · **Date:** 2026-12-19
 
 This document states **how** the agent is built. What it must and must not do is defined in `docs/requirements.md` and referred to here by rule ID. Data trust decisions are in `docs/data_validation_decisions.md`; the order of work is in `plan.md`.
 
@@ -93,6 +93,8 @@ All tools are read-only except `report_food_safety`, which only appends to its l
 | `list_data_issues` | none | Number of flagged records and of merges | The full listing (DAT-10) | — |
 | `report_issue` | `categories`: refund_or_billing, missing_or_wrong_item, not_received_or_late, food_quality, other | `{"noted": true}` | Next-step sentences (R-7) | Unknown category: allowed values returned |
 | `report_food_safety` | none | `{"recorded": true}`, **no case number** | R-6, and R-8 if needed | If the log cannot be written, the turn fails with R-3 and the error is logged |
+
+`filter_orders` ignores case and surrounding spaces in `value`; otherwise the match is exact. Order IDs are listed in the order of the source file.
 
 `get_statistics` takes one metric per call so that the data note only mentions exclusions that affect what was asked.
 

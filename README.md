@@ -6,8 +6,8 @@ about orders in Chinese or English, based only on the order records in
 or cancel an order.
 
 **Status:** in development. Data loading, the field-level trust checks, the
-data validation tool and order lookup are done. The agent itself cannot be run
-yet.
+data validation tool, order lookup and filtered retrieval are done. The agent
+itself cannot be run yet.
 
 ## Development
 

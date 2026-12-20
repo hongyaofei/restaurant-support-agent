@@ -90,3 +90,17 @@ def minutes_since_estimate(row: dict[str, str]) -> int | None:
 
 def _minutes(start: str, end: str) -> int:
     return round((datetime.fromisoformat(end) - datetime.fromisoformat(start)).total_seconds() / 60)
+
+
+def column_value(row: dict[str, str], column: str) -> str:
+    """The value a filter compares: the day for the order time."""
+    return row[column][:10] if column == "order_created_at" else row[column]
+
+
+def matching(column: str, value: str) -> list[str]:
+    """Keys of the records whose trusted value equals the given one."""
+    return [
+        key(row)
+        for row in records()
+        if column not in flagged_fields(row) and column_value(row, column) == value
+    ]

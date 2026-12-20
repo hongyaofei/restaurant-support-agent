@@ -48,6 +48,43 @@ NOTE_TEXTS = {
         "zh": "{id} 在原始数据中有 {rows} 行完全相同的记录，已合并为一个订单。",
         "en": "{id} appears in {rows} identical rows in the source data, merged into one order.",
     },
+    "condition": {  # R-10
+        "zh": "条件：{field} = {value}",
+        "en": "Filter: {field} = {value}",
+    },
+    "id_list": {  # R-11
+        "zh": "共 {count} 条：{ids}",
+        "en": "Matching orders ({count}): {ids}",
+    },
+    "excluded": {  # N-8
+        "zh": "未计入 {id}：{field}的记录值“{raw}”异常。",
+        "en": '{id} is not included: its recorded {field} "{raw}" is unreliable.',
+    },
+    "no_id_record": {  # N-9
+        "zh": "其中没有订单号的记录：{count} 条（客户号 {customer}）。",
+        "en": "Records without an order ID: {count} (customer {customer}).",
+    },
+    "date_coverage": {  # N-10
+        "zh": "数据中的下单日期为 {first} 至 {last}。",
+        "en": "Order dates in the data run from {first} to {last}.",
+    },
+    "label_meaning": {  # N-11
+        "zh": "数据没有说明 `support_issue` 标签的含义，标签不代表问题已核实。",
+        "en": "The data does not explain the `support_issue` label; "
+              "it does not mean an issue was verified.",
+    },
+}
+
+# Names of filter conditions (R-10) and of columns left out of a result (N-8).
+FIELD_NAMES = {
+    "status": {"zh": "状态", "en": "status"},
+    "channel": {"zh": "渠道", "en": "channel"},
+    "restaurant": {"zh": "门店", "en": "restaurant"},
+    "city": {"zh": "城市", "en": "city"},
+    "label": {"zh": "`support_issue` 标签", "en": "`support_issue` label"},
+    "date": {"zh": "下单日期", "en": "order date"},
+    "order_status": {"zh": "订单状态", "en": "status"},
+    "order_created_at": {"zh": "下单时间", "en": "order time"},
 }
 
 
@@ -63,7 +100,16 @@ def language(message: str, previous: str | None = None) -> str:
 def render(note: Note, lang: str) -> str:
     if note.kind == "flagged_record":
         return _flagged_record(note.params, lang)
-    return NOTE_TEXTS[note.kind][lang].format(**note.params)
+    params = dict(note.params)
+    if "field" in params:
+        if params["field"] == "order_created_at":
+            params["raw"] = _time(params["raw"])
+        params["field"] = FIELD_NAMES[params["field"]][lang]
+    if note.kind == "id_list":
+        params["ids"] = ("、" if lang == "zh" else ", ").join(params["ids"])
+    text = NOTE_TEXTS[note.kind][lang].format(**params)
+    # With no ID to list, the colon goes too.
+    return text.rstrip("：: ") if note.kind == "id_list" else text
 
 
 def _flagged_record(params: dict, lang: str) -> str:

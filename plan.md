@@ -1,6 +1,6 @@
 # Development Plan: Restaurant Customer Support Agent
 
-**Version:** 2.5 (2026-12-19) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
+**Version:** 2.6 (2026-12-19) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
 
 ## 1. How this plan is used
 
@@ -144,7 +144,7 @@ All modules in this phase are plain Python using the standard library. Each step
 - **Output:** the module and tests.
 - **Done when:** for every value of every filter dimension, the result set and count equal the reference; status-filtered and date-filtered results name the record left out; flagged orders in a list carry their notes; a result that includes the record without an order ID states that count and customer ID, and a result with the merged order carries the merge note; the condition, count and ID list are returned as notes for code to append, and the model view holds no ID list.
 - **Verify:** exhaustive comparison against the reference; the literal text "None" in the label column is not treated as a missing value.
-- **Status:** Not started
+- **Status:** Done (2026-12-19)
 
 **2.4 Statistics**
 - **Do:** statistics: STA-1 to STA-4, STA-6, STA-8, ANS-5; replies R-12, R-13.
@@ -356,3 +356,4 @@ All modules in this phase are plain Python using the standard library. Each step
 | 2026-12-19 | v2.3, consistency audit (gate G1): turn-level food-safety and model-failure scenarios move from steps 2.7 and 3.2 to step 3.3; rule lists and completion checks of steps 2.2, 2.3, 2.4, 2.6, 3.4 and 5.2 aligned; decision log, open items and section 1 updated; earlier history condensed. |
 | 2026-12-19 | v2.4: step 2.1 completed; the figures in the data validation document are confirmed by the tool. |
 | 2026-12-19 | v2.5: step 2.2 completed; wording of the data notes agreed (requirements 1.5); finding IDs in a message assigned to step 3.2. |
+| 2026-12-19 | v2.6: step 2.3 completed; value matching and list order added to the design (1.2). |
