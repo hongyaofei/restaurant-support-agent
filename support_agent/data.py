@@ -39,6 +39,19 @@ class Record:
 
 
 @dataclass(frozen=True)
+class Note:
+    """Something code adds to the reply; texts.py turns it into a sentence."""
+    kind: str
+    params: dict
+
+
+@dataclass
+class ToolResult:
+    view: dict         # what the model sees
+    notes: list[Note]  # what code appends to the reply
+
+
+@dataclass(frozen=True)
 class Dataset:
     records: tuple[Record, ...]
     by_order_id: dict[str, Record]
@@ -75,6 +88,21 @@ def check(row: dict[str, str]) -> dict[str, Flag]:
         flag("delivered_at", "missing")
 
     return flags
+
+
+def record_notes(record: Record) -> list[Note]:
+    """The data notes that belong to one record."""
+    notes = []
+    if record.flags:
+        notes.append(Note("flagged_record", {
+            "id": record.values["order_id"],
+            "customer": record.values["customer_id"],
+            "flags": [vars(flag) for flag in record.flags.values()],
+        }))
+    if record.merged_rows > 1:
+        notes.append(Note("merged", {
+            "id": record.values["order_id"], "rows": record.merged_rows}))
+    return notes
 
 
 def load(path: Path = DATA_PATH) -> Dataset:

@@ -1,6 +1,6 @@
 # Requirements: Restaurant Customer Support Agent
 
-**Version:** 1.4 (approved) · **Date:** 2026-12-19
+**Version:** 1.5 (approved) · **Date:** 2026-12-19
 
 This document states **what the agent must and must not do**. It is the single source for rules and fixed reply texts. How they are implemented belongs in the design document, the order of work in `plan.md`, and the trust decisions on the data in `docs/data_validation_decisions.md`.
 
@@ -245,7 +245,30 @@ In R-12 and R-13, `{metric}` is 订单数 / Order count, 各状态订单数 / Or
 | Food quality | 食品质量问题需要人工核实处理。 | A food quality concern needs to be checked by a staff member. |
 | Other | 这个问题需要人工核实处理。 | This needs to be checked by a staff member. |
 
-Not yet worded: the data note for flagged orders, including the reason for each flag and that delivery cannot be confirmed (ANS-4), the data-quality listing (DAT-10), and the notes on merged rows, exclusions and records without an order ID (ANS-5, DAT-8, FLT-3 to FLT-5), date coverage (FLT-6), the `support_issue` label (FLT-8) and cancelled orders in a sum of order totals (STA-6). They are added here once agreed.
+**N-1 to N-14, data notes.** Code fills in the values in braces.
+
+| ID | Use | Chinese | English |
+|---|---|---|---|
+| N-1 | Unknown order status (ANS-4) | {id} 的订单状态记录为“{raw}”，不是有效的订单状态，无法确认是否已送达，需要核实。 | The status of {id} is recorded as "{raw}", which is not a valid order status. Delivery cannot be confirmed. This needs verification. |
+| N-2 | Negative order total (ANS-4) | {id} 的订单总额记录为“{raw}”，金额不应为负数，需要核实。 | The order total of {id} is recorded as "{raw}", but a total cannot be negative. This needs verification. |
+| N-3 | Estimated time before order time (ANS-4) | {id} 的预计送达时间（{estimated}）早于下单时间（{ordered}），无法判断哪个有误，需要核实。 | The estimated delivery time of {id} ({estimated}) is before its order time ({ordered}). It is unknown which one is wrong. This needs verification. |
+| N-4 | Delivered without a delivery time (ANS-4) | {id} 的状态为已送达，但缺少实际送达时间，需要核实。 | {id} is marked Delivered, but its delivery time is missing. This needs verification. |
+| N-5 | Refund above the order total (ANS-4) | {id} 的退款金额记录为“{raw}”，高于订单总额，无法确认是否有退款，需要核实。 | The refund of {id} is recorded as "{raw}", which is above the order total. Whether there was a refund cannot be confirmed. This needs verification. |
+| N-6 | Record without an order ID (ANS-4) | 客户 {customer} 的这条记录缺少订单号，需要核实。 | This record of customer {customer} has no order ID. This needs verification. |
+| N-7 | Merged rows (DAT-8) | {id} 在原始数据中有 {rows} 行完全相同的记录，已合并为一个订单。 | {id} appears in {rows} identical rows in the source data, merged into one order. |
+| N-8 | Record left out of a result (ANS-5, FLT-4, FLT-5) | 未计入 {id}：{field}的记录值“{raw}”异常。 | {id} is not included: its recorded {field} "{raw}" is unreliable. |
+| N-9 | Records without an order ID in a result (FLT-3) | 其中没有订单号的记录：{count} 条（客户号 {customer}）。 | Records without an order ID: {count} (customer {customer}). |
+| N-10 | Date outside the data (FLT-6) | 数据中的下单日期为 {first} 至 {last}。 | Order dates in the data run from {first} to {last}. |
+| N-11 | `support_issue` label (FLT-8) | 数据没有说明 `support_issue` 标签的含义，标签不代表问题已核实。 | The data does not explain the `support_issue` label; it does not mean an issue was verified. |
+| N-12 | Cancelled orders in a sum of order totals (STA-6) | 合计中包含已取消订单 {count} 个，共 {amount}。 | Cancelled orders in this sum: {count}, totalling {amount}. |
+| N-13 | Order with an untrusted status in that sum (STA-6) | 合计中包含 {id}，其状态异常，无法知道是否已取消。 | This sum includes {id}, whose status is unreliable, so it is unknown whether it was cancelled. |
+| N-14 | First line of the data-quality listing (DAT-10) | 有异常或缺失的记录共 {count} 条： | Records with unreliable or missing data: {count} |
+
+- Data notes are headed 数据说明： / "Data notes:". The data-quality listing has no such heading: N-14 is followed by N-1 to N-6 for each flagged record, then N-7.
+- Times are written like `2026-12-04 23:10`; amounts in `{raw}` are as recorded; `{amount}` is written like `$234.45`.
+- In filter and statistics results, a record without an order ID gets N-9 and not N-6.
+- In N-8, `{field}` is 订单状态 / status, 订单总额 / order total, 退款金额 / refund, or 下单时间 / order time.
+- In grouped statistics, N-12 and N-13 start with the group, like "门店 R004：" / "Restaurant R004: ". Groups without such orders are left out.
 
 ## 7. Assumptions
 
@@ -301,3 +324,4 @@ Not part of this version.
 | 1.2 | 2026-12-19 | From design review: the filter condition, count and order IDs are appended by code (FLT-2, FLT-12, FLT-13, R-10, R-11); a customer ID also answers R-8 (FS-8, R-9); the output check covers numbers in Arabic digits (OUT-1, ANS-10, KL-5, KL-10) |
 | 1.3 | 2026-12-19 | Statistics values are appended by code and not given to the model (STA-8, R-12, R-13) |
 | 1.4 | 2026-12-19 | Consistency audit: FLT-10 and STA-7 aligned with the content appended by code; data-quality listing and flag reasons added to the wording still to be fixed; FS-11 covers either kind of ID; a truncated reply counts as a model failure (OUT-3); R-8 use and AS-7 aligned; "later" added to the English R-2 to match the Chinese |
+| 1.5 | 2026-12-19 | Wording of the data notes and the data-quality listing added (N-1 to N-14) |

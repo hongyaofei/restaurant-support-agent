@@ -1,6 +1,6 @@
 # Development Plan: Restaurant Customer Support Agent
 
-**Version:** 2.4 (2026-12-19) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
+**Version:** 2.5 (2026-12-19) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
 
 ## 1. How this plan is used
 
@@ -136,7 +136,7 @@ All modules in this phase are plain Python using the standard library. Each step
 - **Output:** the modules and tests.
 - **Done when:** every flagged record and a sample of ordinary records return exactly the reference values; every result for a flagged record carries all of its flags and the data note (ANS-4); lookup by customer ID matches the reference for customers with one and with several orders; an unknown ID returns "not found" without guessing; normalised forms are found and near misses are not; the rule that picks Chinese or English for fixed text is tested.
 - **Verify:** compare tool results with `tests/reference.py`.
-- **Status:** Not started
+- **Status:** Done (2026-12-19)
 
 **2.3 Filtered retrieval**
 - **Do:** filtered retrieval: FLT-1 to FLT-8, FLT-12, ANS-5, DAT-8; replies R-10, R-11.
@@ -220,7 +220,7 @@ All modules in this phase are plain Python using the standard library. Each step
 - **Status:** In progress: provider decided; account, billing, spending limit and API key set up (2026-12-19); installation and smoke test not started.
 
 **3.2 Language-model wrapper and tool definitions**
-- **Do:** one function that calls the model, with its timeout and failure detection (OUT-3); tool schemas for order lookup, filtered retrieval, statistics, data-quality listing and food-safety escalation; a way for the model to report the issue categories; argument checks and dispatch, including LKP-4. The replies to a failed call are built in step 3.3.
+- **Do:** one function that calls the model, with its timeout and failure detection (OUT-3); tool schemas for order lookup, filtered retrieval, statistics, data-quality listing and food-safety escalation; a way for the model to report the issue categories; argument checks and dispatch, including LKP-4; finding the IDs in a message (`extract_ids` and `id_only` in `support_agent/lookup.py`). The replies to a failed call are built in step 3.3.
 - **Where:** `support_agent/llm.py`, `support_agent/tools.py`, `tests/test_llm.py` (uses a stub in place of the model).
 - **Output:** the modules and tests.
 - **Done when:** the stub-driven tests cover every tool call path; a timeout, API error, refusal or truncated reply is returned as a model failure, never as an answer; an ID that does not appear in the current message is discarded.
@@ -343,7 +343,6 @@ All modules in this phase are plain Python using the standard library. Each step
 
 ## 5. Open items
 
-- Chinese and English wording of the data notes and the data-quality listing appended by code, listed in section 6 of the requirements (to be reviewed before step 2.2).
 - License and repository name (before step 5.3).
 
 ## 6. Change history
@@ -356,3 +355,4 @@ All modules in this phase are plain Python using the standard library. Each step
 | 2026-12-19 | v2.2: step 1.3 completed. |
 | 2026-12-19 | v2.3, consistency audit (gate G1): turn-level food-safety and model-failure scenarios move from steps 2.7 and 3.2 to step 3.3; rule lists and completion checks of steps 2.2, 2.3, 2.4, 2.6, 3.4 and 5.2 aligned; decision log, open items and section 1 updated; earlier history condensed. |
 | 2026-12-19 | v2.4: step 2.1 completed; the figures in the data validation document are confirmed by the tool. |
+| 2026-12-19 | v2.5: step 2.2 completed; wording of the data notes agreed (requirements 1.5); finding IDs in a message assigned to step 3.2. |

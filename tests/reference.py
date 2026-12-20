@@ -5,6 +5,7 @@ the tests compare the package against.
 """
 
 import csv
+from datetime import datetime
 from pathlib import Path
 
 CSV_PATH = Path(__file__).resolve().parent.parent / "raw_data" / "restaurant_orders.csv"
@@ -71,3 +72,21 @@ def latest_recorded_time() -> str:
         for column in ("order_created_at", "delivered_at")
         if column not in flagged_fields(row)
     )
+
+
+def minutes_after_estimate(row: dict[str, str]) -> int | None:
+    """Delivered time minus estimated time, if both exist and are trusted."""
+    if not row["delivered_at"] or "estimated_delivery_at" in flagged_fields(row):
+        return None
+    return _minutes(row["estimated_delivery_at"], row["delivered_at"])
+
+
+def minutes_since_estimate(row: dict[str, str]) -> int | None:
+    """Snapshot time minus estimated time, for unfinished orders."""
+    if row["order_status"] not in {"Pending", "Preparing", "Out for Delivery"}:
+        return None
+    return _minutes(row["estimated_delivery_at"], latest_recorded_time())
+
+
+def _minutes(start: str, end: str) -> int:
+    return round((datetime.fromisoformat(end) - datetime.fromisoformat(start)).total_seconds() / 60)

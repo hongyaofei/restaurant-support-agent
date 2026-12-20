@@ -5,8 +5,9 @@ about orders in Chinese or English, based only on the order records in
 `raw_data/restaurant_orders.csv`. It is read-only: it cannot change, refund
 or cancel an order.
 
-**Status:** in development. Data loading, the field-level trust checks and the
-data validation tool are done. The agent itself cannot be run yet.
+**Status:** in development. Data loading, the field-level trust checks, the
+data validation tool and order lookup are done. The agent itself cannot be run
+yet.
 
 ## Development
 
