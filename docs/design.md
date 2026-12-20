@@ -1,12 +1,12 @@
 # Design: Restaurant Customer Support Agent
 
-**Version:** 1.0 (approved) · **Date:** 2026-12-19
+**Version:** 1.1 (approved) · **Date:** 2026-12-19
 
 This document states **how** the agent is built. What it must and must not do is defined in `docs/requirements.md` and referred to here by rule ID. Data trust decisions are in `docs/data_validation_decisions.md`; the order of work is in `plan.md`.
 
 ## 1. Overview
 
-A command-line Python program. It loads the order data once, sends each message to a language model that can call a small set of read-only tools, checks the model's reply, and appends the content that must be exact.
+A command-line Python program. It loads the order data once, sends each message to a language model that can call a small set of tools, none of which can change an order, checks the model's reply, and appends the content that must be exact.
 
 Two ideas shape the design:
 
@@ -77,7 +77,7 @@ class Note:
 ```
 
 - "Now" is a constant, `SNAPSHOT = 2026-12-14 18:50`. A test checks that it equals the latest trusted recorded time.
-- Amounts are `Decimal`. In a model view they are strings with two decimals (`"11029.09"`).
+- Amounts are `Decimal`. In a model view they are strings with two decimals (`"150.59"`).
 - Times in a model view are `2026-12-13 05:27`. Durations are already converted (`{"days": 3, "hours": 2, "minutes": 5}`), so the model has nothing to convert. For an unfinished order the facts also include the snapshot time (ORD-5).
 - A flagged value never appears in a model view. The view lists the field name under `unavailable_fields`; the raw value and the reason reach the reply only through notes.
 
@@ -98,7 +98,7 @@ All tools are read-only except `report_food_safety`, which only appends to its l
 
 ## 5. Flow of one turn
 
-1. **Exit command** (`exit`, `quit`, `退出`), end of input or interrupt ends the session.
+1. **Exit command** (`exit`, `quit`, `退出`), end of input or interrupt ends the session (FS-12).
 2. Log the question. `texts.language` decides the language once for this turn.
 3. `lookup.extract_ids` and `lookup.id_only` read the message.
 4. **Waiting record** (R-8 was sent last turn): if the message is ID-only, add it to that record, reply R-9 and end the turn without calling the model. Otherwise drop the wait.
@@ -114,7 +114,7 @@ All tools are read-only except `report_food_safety`, which only appends to its l
 ## 6. Output check
 
 1. Take order, customer and restaurant IDs (`T`, `C` or `R` followed by digits) out of the model's text. Each must appear in a model view of this turn.
-2. Take every remaining digit string, remove thousands separators and compare it as a number with those found in the model views. `11,029.09` matches `11029.09`, and `19.90` matches `19.9`.
+2. Take every remaining digit string, remove thousands separators and compare it as a number with those found in the model views. `1,234.50` matches `1234.5`, and `19.90` matches `19.9`.
 3. Dates and times are not parsed: their parts are compared as separate numbers.
 
 With no tool call there are no model views, so any number or ID in the reply is unsupported. The system prompt asks for no numbered lists, so that list markers are not taken for data. Text appended by code is not checked. Limits: KL-5 and KL-10.
@@ -133,9 +133,9 @@ class Session:
 
 Nothing else carries over (FS-11). The model receives no conversation history.
 
-**ID matching.** IDs are upper-cased and a leading `#` removed. A token of `T` or `C` followed by digits is treated as an ID even if it is not in the data, so that a wrong ID is answered with "not found". The customer ID of the record without an order ID always counts as a lookup ID (LKP-6).
+**ID matching** (LKP-3). IDs are upper-cased and a leading `#` removed. A token of `T` or `C` followed by digits is treated as an ID even if it is not in the data, so that a wrong ID is answered with "not found". The customer ID of the record without an order ID always counts as a lookup ID (LKP-6).
 
-**Language.** A bare ID keeps the previous language, or English. Otherwise a message containing Chinese characters is Chinese and any other is English.
+**Language.** `texts.language` applies ANS-2 to the message and the previous language.
 
 ## 8. Logs
 
@@ -243,7 +243,7 @@ The model's decisions are **[E]**: they are measured by evaluation, not guarante
 | SAF-1 | `tools`, `data` | `test_guard.test_no_write_path_and_checksum_unchanged` |
 | OUT-1 | `guard` | `test_guard.test_invented_values_rejected` |
 | OUT-2 | `agent` | `test_agent.test_rewrite_once_then_r2` |
-| OUT-3 | `llm`, `agent` | `test_llm.test_failures_return_r3_and_keep_code_content` |
+| OUT-3 | `llm`, `agent` | `test_llm.test_failures_reported_as_model_failure`, `test_agent.test_model_failure_gets_r3_and_keeps_code_content` |
 | OUT-4 | `agent` | `test_agent.test_model_down_with_keyword_gets_r4` |
 | LOG-1 | `trace` | `test_trace.test_every_event_type` |
 | LOG-2 | `trace` | `test_trace.test_no_credentials_or_reasoning` |

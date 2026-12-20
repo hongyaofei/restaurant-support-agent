@@ -1,6 +1,6 @@
 # Requirements: Restaurant Customer Support Agent
 
-**Version:** 1.3 (approved) · **Date:** 2026-12-19
+**Version:** 1.4 (approved) · **Date:** 2026-12-19
 
 This document states **what the agent must and must not do**. It is the single source for rules and fixed reply texts. How they are implemented belongs in the design document, the order of work in `plan.md`, and the trust decisions on the data in `docs/data_validation_decisions.md`.
 
@@ -124,7 +124,7 @@ A **[H]** rule that depends on the model recognising something (an issue categor
 | FLT-7 | Flagged orders in a list carry their data notes | H |
 | FLT-8 | Label results carry the note that the meaning of `support_issue` is not documented | H |
 | FLT-9 | Wherever the label is mentioned, in a list or for a single order, it is worded "marked as". The label is never used to draw a conclusion, and the value "None" is literal text, not proof that there is no problem | E |
-| FLT-10 | Relative dates ("today", "yesterday") are read against 2026-12-14, a date without a year is in 2026, and the reply states the date used | E |
+| FLT-10 | Relative dates ("today", "yesterday") are read against 2026-12-14 and a date without a year is in 2026; the date used is shown by the condition line (FLT-12) | E |
 | FLT-11 | Asked for combined conditions or a date range, the agent says only a single condition or date is supported and does not combine separate results | E |
 | FLT-12 | Code appends the condition actually used, field and value, to every filter result (R-10) | H |
 | FLT-13 | The model does not restate the condition or the count that code appends to a filter result | E |
@@ -139,7 +139,7 @@ A **[H]** rule that depends on the model recognising something (an issue categor
 | STA-4 | No ratios, averages, trends, comparative judgments or delivery-timing statistics are provided | H |
 | STA-5 | The model does not count or calculate by itself; asked for something not provided, it says so | E |
 | STA-6 | The data note of a sum of order totals states how many cancelled orders it includes and their total, computed by code. Orders in the sum whose status is untrusted are named, since it is unknown whether they were cancelled. Grouped results state this per group | H |
-| STA-7 | The sum of order totals is never called sales or revenue. Asked for sales or revenue, the agent says the data does not define it and gives the sum of order totals | E |
+| STA-7 | The sum of order totals is never called sales or revenue. Asked for sales or revenue, the agent says the data does not define it and that the figure given is the sum of order totals, which code appends (STA-8) | E |
 | STA-8 | Code appends every statistics value, global or grouped, to the reply (R-12, R-13); the model is not given the values | H |
 
 ### 5.6 ORD: status, delivery, amounts and refunds
@@ -183,7 +183,7 @@ A **[H]** rule that depends on the model recognising something (an issue categor
 | FS-8 | After R-8 only the next message is waited for: if it is an ID-only message (LKP-8) giving an order ID or a customer ID, code adds that ID to the record and creates no new record; an order ID, or a customer ID with exactly one order, brings that order's facts (FS-6). The reply is R-9 alone and the model is not called. Otherwise the wait is dropped | H |
 | FS-9 | Every food-safety message creates its own record; records are not merged | H |
 | FS-10 | No promise of contact, compensation or outcome; no diagnosis; no judgment of truth, cause or blame; no suggestion that anyone is already handling the case | E |
-| FS-11 | Session memory is at most the previous message, the language of the previous turn and the one record waiting for its order ID. No other conversation history and no resolving of "it" or "that one" | H |
+| FS-11 | Session memory is at most the previous message, the language of the previous turn and the one record waiting for an ID. No other conversation history and no resolving of "it" or "that one" | H |
 | FS-12 | A session ends on an exit command (`exit`, `quit`, `退出`), end of input or interrupt. There is no turn limit or idle timeout | H |
 
 ### 5.9 SAF: permissions and other requests
@@ -203,7 +203,7 @@ A **[H]** rule that depends on the model recognising something (an issue categor
 |---|---|---|
 | OUT-1 | Every number written in Arabic digits and every order ID in the model's reply must exist in the tool results that produced it (including the ID that was looked up). Numbers that appear only in the asker's message do not count | H |
 | OUT-2 | If the check fails, the model rewrites once; if it fails again, reply R-2 is sent. Content added by code is still attached | H |
-| OUT-3 | Model calls have a timeout. On a timeout, API error or refusal, reply R-3 is sent; an answer is never invented. Content added by code is still attached, except where R-4 applies (OUT-4) | H |
+| OUT-3 | Model calls have a timeout. On a timeout, API error, refusal or truncated reply, reply R-3 is sent; an answer is never invented. Content added by code is still attached, except where R-4 applies (OUT-4) | H |
 | OUT-4 | If the model is unavailable and the keyword match fired, the record is written as in FS-5 and reply R-4 is sent; no order ID is asked for | H |
 
 ### 5.11 LOG: trace log
@@ -224,7 +224,7 @@ A **[H]** rule that depends on the model recognising something (an issue categor
 | R-4 | Model unavailable, food-safety keyword matched | 暂时无法处理您的消息。已记录为个案 {case}（模拟记录，需要人工跟进）。如有严重不适，请及时就医。 | Your message could not be processed right now. It has been recorded as case {case} (a simulated record that needs human follow-up). If you feel seriously unwell, please seek medical care. |
 | R-5 | Note on an order total | 说明：订单总额为订单记录中的数值，不代表实际扣款金额；数据中没有税、小费、配送费等费用明细。 | Note: the order total is the figure in the order record, not a confirmed charge. The data has no breakdown such as tax, tip or delivery fee. |
 | R-6 | Appended for a food-safety record | 已记录为食品安全个案 {case}（模拟记录，需要人工跟进）。如有严重不适，请及时就医。 | This has been recorded as food-safety case {case} (a simulated record that needs human follow-up). If you feel seriously unwell, please seek medical care. |
-| R-8 | The record has no order ID | 请提供订单号，以便补充到该记录。 | Please send the order number so it can be added to the record. |
+| R-8 | An order number is asked for (FS-7) | 请提供订单号，以便补充到该记录。 | Please send the order number so it can be added to the record. |
 | R-9 | ID added to a record | 信息已补充到个案 {case}。 | The information has been added to case {case}. |
 | R-10 | Condition of a filter result | 条件：{field} = {value} | Filter: {field} = {value} |
 | R-11 | Count and order IDs of a filter result | 共 {count} 条：{ids} | Matching orders ({count}): {ids} |
@@ -245,7 +245,7 @@ In R-12 and R-13, `{metric}` is 订单数 / Order count, 各状态订单数 / Or
 | Food quality | 食品质量问题需要人工核实处理。 | A food quality concern needs to be checked by a staff member. |
 | Other | 这个问题需要人工核实处理。 | This needs to be checked by a staff member. |
 
-Not yet worded: the data note for flagged orders, including that delivery cannot be confirmed (ANS-4), and the notes on merged rows, exclusions and records without an order ID (ANS-5, DAT-8, FLT-3 to FLT-5), date coverage (FLT-6), the `support_issue` label (FLT-8) and cancelled orders in a sum of order totals (STA-6). They are added here when fixed.
+Not yet worded: the data note for flagged orders, including the reason for each flag and that delivery cannot be confirmed (ANS-4), the data-quality listing (DAT-10), and the notes on merged rows, exclusions and records without an order ID (ANS-5, DAT-8, FLT-3 to FLT-5), date coverage (FLT-6), the `support_issue` label (FLT-8) and cancelled orders in a sum of order totals (STA-6). They are added here when fixed.
 
 ## 7. Assumptions
 
@@ -257,7 +257,7 @@ Not yet worded: the data note for flagged orders, including that delivery cannot
 | AS-4 | "Now" is the data snapshot time |
 | AS-5 | Timestamps carry no timezone |
 | AS-6 | The handling rules, next-step sentences and medical-care line are authored by this project; no client policy exists |
-| AS-7 | Allowed values and validity criteria are inferred from the data, which has no data dictionary |
+| AS-7 | Allowed values and validity criteria are this project's own, inferred from the data: V-1 and V-2 in `docs/data_validation_decisions.md` |
 
 ## 8. Known limitations
 
@@ -300,3 +300,4 @@ Not part of this version.
 | 1.1 | 2026-12-19 | After review: language of bare IDs; delivery not confirmed for an untrusted status (ANS-4, DAT-12); conflicting-duplicate rule removed (KL-9); unfinished order defined; several issue categories per message; food-safety records by customer ID; no model call when an order ID completes a record; code content kept on model failure |
 | 1.2 | 2026-12-19 | From design review: the filter condition, count and order IDs are appended by code (FLT-2, FLT-12, FLT-13, R-10, R-11); a customer ID also answers R-8 (FS-8, R-9); the output check covers numbers in Arabic digits (OUT-1, ANS-10, KL-5, KL-10) |
 | 1.3 | 2026-12-19 | Statistics values are appended by code and not given to the model (STA-8, R-12, R-13) |
+| 1.4 | 2026-12-19 | Consistency audit: FLT-10 and STA-7 aligned with the content appended by code; data-quality listing and flag reasons added to the wording still to be fixed; FS-11 covers either kind of ID; a truncated reply counts as a model failure (OUT-3); R-8 use and AS-7 aligned |
