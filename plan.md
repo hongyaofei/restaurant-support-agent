@@ -1,6 +1,6 @@
 # Development Plan: Restaurant Customer Support Agent
 
-**Version:** 2.1 (2026-12-19) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
+**Version:** 2.2 (2026-12-19) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
 
 ## 1. How this plan is used
 
@@ -110,7 +110,7 @@ plan.md · README.md · .gitignore · requirements.txt (appears in step 3.1)
 - **Output:** a repository whose first commit contains only intended public files.
 - **Done when:** `git ls-files` lists only intended files; no working notes, personal data or credentials are tracked; the old requirements draft is not tracked (order: write the new document, remove the old file after explicit approval, then make the first commit); commit messages are in English and describe only the change.
 - **Verify:** show `git ls-files` and the result of a scan of tracked files.
-- **Status:** Waiting for approval (2026-12-19)
+- **Status:** Done (2026-12-19)
 
 **Gate G1:** requirements and design approved before any code is written. Before approval, a consistency audit covers all project documents: contradictions; rule text in a document that does not own it; confirmed decisions or **[H]** rules with no home; outdated statements and broken references; wording that does not belong in public files. Findings are listed with a proposed fix, fixed after confirmation, and re-checked.
 
@@ -383,3 +383,4 @@ All modules in this phase are plain Python using the standard library. Each step
 | 2026-12-19 | v1.9: requirements 1.1 after review (steps 2.1, 2.2, 2.7, 2.8, 3.2, 3.3, 3.4, 4.1; open items). |
 | 2026-12-19 | v2.0: step 1.2 completed (design 1.0, requirements 1.3); fixed-text module added; steps 2.2, 2.3, 2.4, 2.6, 2.7, 3.2, 3.3 and 3.4 updated to match. |
 | 2026-12-19 | v2.1: step 1.3 carried out, waiting for approval; old requirements draft removed. |
+| 2026-12-19 | v2.2: step 1.3 completed. |
