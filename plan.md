@@ -288,7 +288,7 @@ Order of work: the English cases are written, run and fixed first; the Chinese c
 - **Output:** the README.
 - **Done when:** a new reader can set up and run the project from the README alone.
 - **Verify:** follow the README steps on a fresh clone.
-- **Status:** Done (2026-12-20); the fresh-clone check is carried out with step 5.2.
+- **Status:** Done (2026-12-20); the fresh-clone check is carried out with step 5.3.
 
 **5.2 Public-file audit**
 - **Do:** check everything that will be published.

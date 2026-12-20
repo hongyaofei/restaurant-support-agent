@@ -51,7 +51,7 @@ An order with an unreliable field:
 
 ```
 > Was T10001 delivered?
-The order record shows a delivery time of 2026-12-13 05:27 for T10001, which is 20 minutes before the estimated delivery time of 2026-12-13 05:47. The order status field cannot be confirmed, so I cannot confirm from the record that the order was delivered.
+The order status for T10001 cannot be confirmed from the data, so I cannot say whether the order was delivered. The order record shows a delivery time of 2026-12-13 05:27, which is 20 minutes before the estimated delivery time of 2026-12-13 05:47.
 
 Data notes:
 The status of T10001 is recorded as "Lost in Space", which is not a valid order status. Delivery cannot be confirmed. This needs verification.
@@ -74,14 +74,14 @@ A food-safety report, completed by the next message:
 
 ```
 > I got food poisoning from your burger
-You reported that you got food poisoning from a burger.
+You reported food poisoning from a burger.
 
-This has been recorded as food-safety case CASE-4ea6c2f5 (a simulated record that needs human follow-up). If you feel seriously unwell, please seek medical care.
+This has been recorded as food-safety case CASE-0a967fe7 (a simulated record that needs human follow-up). If you feel seriously unwell, please seek medical care.
 
 Please send the order number so it can be added to the record.
 
 > order number is T10055
-The information has been added to case CASE-4ea6c2f5.
+The information has been added to case CASE-0a967fe7.
 ```
 
 ## How it works
