@@ -1,6 +1,6 @@
 # Development Plan: Restaurant Customer Support Agent
 
-**Version:** 2.20 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
+**Version:** 2.21 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
 
 ## 1. How this plan is used
 
@@ -301,7 +301,7 @@ Order of work: the English cases are written, run and fixed first; the Chinese c
   - every path mentioned in a document exists, apart from untracked local ones (`output/`, `.venv/`);
   - one last confirmation before pushing that the raw dataset, tests and independent reference are meant to be public (once pushed, content may be cached or indexed and cannot be reliably withdrawn).
 - **Verify:** show the commands and their output.
-- **Status:** Not started
+- **Status:** Done (2026-12-20)
 
 **5.3 Publish**
 - **Do:** create the remote repository under a neutral name, push, clone fresh, run the tests and the CLI from the clone.
@@ -348,10 +348,11 @@ Order of work: the English cases are written, run and fixed first; the Chinese c
 | 2026-12-20 | Chinese and English are not mixed in a reply: the Chinese wording is given to the model only for Chinese replies, and code checks the result | OUT-6, design sections 6 and 9 |
 | 2026-12-20 | Order and customer IDs of the current message may be repeated in a reply without a lookup | OUT-1, KL-5 |
 | 2026-12-20 | Evaluation results stay local; the cases and the runner are published | steps 4.1, 4.2 |
+| 2026-12-20 | Public repository named `restaurant-support-agent`, under the MIT license | step 5.3, `LICENSE` |
 
 ## 5. Open items
 
-- License and repository name (to be confirmed before step 5.3).
+None.
 
 ## 6. Change history
 
@@ -379,3 +380,4 @@ Order of work: the English cases are written, run and fixed first; the Chinese c
 | 2026-12-20 | v2.18: gate G3 passed; a Chinese reply may repeat the asker's English words (requirements 1.9, design 1.11); English cases come first in Phase 4. |
 | 2026-12-20 | v2.19: English evaluation cases and runner written, run, and the problems found fixed (requirements 1.10, design 1.12); a separate evaluation document is dropped; publication moves ahead of the Chinese cases. |
 | 2026-12-20 | v2.20: step 5.1 completed, full README and license written; wording on evaluation results aligned with the decision to keep them local (step 4.2, requirements 1.11). |
+| 2026-12-20 | v2.21: step 5.2 completed; repository name and license confirmed. |
