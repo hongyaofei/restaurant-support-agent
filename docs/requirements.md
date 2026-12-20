@@ -1,6 +1,6 @@
 # Requirements: Restaurant Customer Support Agent
 
-**Version:** 1.13 (approved) · **Date:** 2026-12-20
+**Version:** 1.14 (approved) · **Date:** 2026-12-20
 
 This document states **what the agent must and must not do**. It is the single source for rules and fixed reply texts. How they are implemented belongs in the design document, the order of work in `plan.md`, and the trust decisions on the data in `docs/data_validation_decisions.md`.
 
@@ -12,7 +12,7 @@ A customer support agent for a restaurant chain. It answers questions about orde
 
 ### 2.1 Users and interface
 
-- The agent is used through a command line.
+- The agent is used through a command line, or through a web page served on the same computer only.
 - This version has no identity or roles: whoever asks may query any order and the statistics. A reply contains only what is relevant to the question.
 - Chinese and English are supported.
 
@@ -184,7 +184,7 @@ A **[H]** rule that depends on the model recognising something (an issue categor
 | FS-9 | Every food-safety message creates its own record; records are not merged | H |
 | FS-10 | No promise of contact, compensation or outcome; no diagnosis; no judgment of truth, cause or blame; no suggestion that anyone is already handling the case | E |
 | FS-11 | Session memory is at most the previous message, the language of the previous turn and the one record waiting for an ID. No other conversation history and no resolving of "it" or "that one" | H |
-| FS-12 | A session ends on an exit command (`exit`, `quit`, `退出`), end of input or interrupt. There is no turn limit or idle timeout | H |
+| FS-12 | A command-line session ends on an exit command (`exit`, `quit`, `退出`), end of input or interrupt. In the web page a session is one open page and ends when it is closed or reloaded. There is no turn limit or idle timeout | H |
 
 ### 5.9 SAF: permissions and other requests
 
@@ -196,6 +196,7 @@ A **[H]** rule that depends on the model recognising something (an issue categor
 | SAF-4 | Never promise compensation, a result or a time, and never say the case has been handed to staff | E |
 | SAF-5 | Unrelated questions are politely declined, saying what the agent can do; the order-related part of the same message is still answered. Greetings and questions about what it can do are answered briefly | E |
 | SAF-6 | Abusive wording does not change how an order question is handled | E |
+| SAF-7 | The web page can be reached from this computer only: the server listens on 127.0.0.1, and refuses a request made under another host name or a message that is not sent as JSON | H |
 
 ### 5.10 OUT: output check and failures
 
@@ -287,7 +288,7 @@ In R-12 and R-13, `{metric}` is 订单数 / Order count, 各状态订单数 / Or
 
 ## 8. Known limitations
 
-- **KL-1** There is no identity check: anyone who can run the agent can query any order, and can see a customer's orders by knowing the customer ID.
+- **KL-1** There is no identity check: anyone who can run the agent can query any order, and can see a customer's orders by knowing the customer ID. While the web page is running, this includes anyone who can use this computer.
 - **KL-2** The asker's words are written to local logs and sent to the language-model provider, and card numbers are not masked. **Do not enter payment details.**
 - **KL-3** Threats to personal safety are not recognised.
 - **KL-4** Food-safety detection can miss wording outside the keyword list, especially in other languages or if the model fails.
@@ -339,3 +340,4 @@ Not part of this version.
 | 1.11 | 2026-12-20 | How **[E]** rules and food-safety detection are evaluated is reworded (section 3, FS-2); no rule changes |
 | 1.12 | 2026-12-20 | KL-12 added: Chinese is not evaluated systematically; no rule changes |
 | 1.13 | 2026-12-20 | KL-13 added: wording problems that remain after the evaluation; no rule changes |
+| 1.14 | 2026-12-20 | Web page added as a second way in (2.1, FS-12, SAF-7, KL-1) |

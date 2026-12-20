@@ -1,7 +1,7 @@
 # Restaurant Customer Support Agent
 
-A command-line support agent for a restaurant chain. It answers questions about
-orders in English or Chinese, using only the records in
+A support agent for a restaurant chain, used from the command line or a local web
+page. It answers questions about orders in English or Chinese, using only the records in
 `raw_data/restaurant_orders.csv`. It can:
 
 - look up an order by order ID or customer ID
@@ -39,6 +39,15 @@ read -rs ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY    # paste the key, then 
 Type `exit`, `quit` or `退出` to leave. If every message gets "Your message could
 not be processed this time", check the key first; the cause is in
 `output/trace.jsonl`.
+
+The same agent also has a web page, reachable from this computer only:
+
+```
+.venv/bin/python -m support_agent.web    # then open http://127.0.0.1:8000
+```
+
+Press `Ctrl-C` to stop it. To use another port, add its number to the command.
+Reloading the page starts a new conversation.
 
 Messages are sent to the model provider and kept in local logs under `output/`.
 **Do not enter payment details.**
@@ -133,7 +142,7 @@ The full list is in section 8 of the [requirements](docs/requirements.md).
 .venv/bin/python -m tools.run_eval         # run the evaluation cases (needs the API key, costs a little)
 ```
 
-- `support_agent/`: the agent, its system prompt and two skills
+- `support_agent/`: the agent, its web page, its system prompt and two skills
 - `tests/`: unit tests, the evaluation cases, and `reference.py`, which computes
   the expected answers separately from the agent
 - `tools/`: scripts run by a developer, not by the agent

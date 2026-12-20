@@ -1,12 +1,12 @@
 # Design: Restaurant Customer Support Agent
 
-**Version:** 1.12 (approved) · **Date:** 2026-12-20
+**Version:** 1.13 (approved) · **Date:** 2026-12-20
 
 This document states **how** the agent is built. What it must and must not do is defined in `docs/requirements.md` and referred to here by rule ID. Data trust decisions are in `docs/data_validation_decisions.md`; the order of work is in `plan.md`.
 
 ## 1. Overview
 
-A command-line Python program. It loads the order data once, sends each message to a language model that can call a small set of tools, none of which can change an order, checks the model's reply, and appends the content that must be exact.
+A Python program used from the command line or from a local web page. It loads the order data once, sends each message to a language model that can call a small set of tools, none of which can change an order, checks the model's reply, and appends the content that must be exact.
 
 Two ideas shape the design:
 
@@ -33,6 +33,7 @@ The only third-party dependency is the model provider's SDK (Anthropic). Everyth
 | `support_agent/tools.py` | Tool schemas; validate arguments and dispatch | `SCHEMAS`, `run(name, args, turn) -> ToolResult`, `record_food_safety(turn)` | FR-1 to FR-6, LKP-4 |
 | `support_agent/agent.py` | One turn of the conversation; session state; load prompt and skills | `Agent.handle(message) -> reply` | FR-8, FS-11 |
 | `support_agent/__main__.py` | Command-line loop | `python -m support_agent` | FS-12 |
+| `support_agent/web.py`, `web.html` | Local web page; one `Agent` for each open page, one message at a time; a rate-limit notice is streamed before the reply | `python -m support_agent.web [port]` | FS-12, SAF-7, OUT-5 |
 | `tools/validate_data.py` | Offline validation report | writes `docs/data_validation_report.md` | FR-9 |
 | `tools/run_eval.py` | Run evaluation cases | writes the results to `output/eval/` | plan steps 4.1, 4.2 |
 
@@ -101,7 +102,7 @@ All tools are read-only except `report_food_safety`, which only appends to its l
 
 ## 5. Flow of one turn
 
-1. **Exit command** (`exit`, `quit`, `退出`), end of input or interrupt ends the session (FS-12).
+1. **Exit command** (`exit`, `quit`, `退出`), end of input or interrupt ends the session (FS-12). In the web page a session is one open page; steps 2 to 12 are the same.
 2. Log the question. `texts.language` decides the language once for this turn.
 3. `lookup.lookup_ids` and `lookup.id_only` read the message.
 4. **Waiting record** (R-8 was sent last turn): if the message is ID-only, add it to that record, reply R-9 and end the turn without calling the model. Otherwise drop the wait.
@@ -245,8 +246,9 @@ The model's decisions are **[E]**: they are measured by evaluation, not guarante
 | FS-8 | `agent` | `test_agent.test_order_or_customer_id_completes_record` |
 | FS-9 | `escalation` | `test_escalation.test_two_messages_two_records` |
 | FS-11 | `agent` | `test_agent.test_session_holds_only_listed_state` |
-| FS-12 | `__main__` | `test_agent.test_exit_commands_eof_and_interrupt` |
+| FS-12 | `__main__`, `web` | `test_agent.test_exit_commands_eof_and_interrupt`, `test_web.test_each_page_is_its_own_conversation` |
 | SAF-1 | `tools`, `data` | `test_guard.test_no_write_path_and_checksum_unchanged` |
+| SAF-7 | `web` | `test_web.test_this_computer_only` |
 | OUT-1 | `guard` | `test_guard.test_invented_values_rejected`, `test_guard.test_ids_of_the_message_may_be_repeated` |
 | OUT-2 | `agent` | `test_agent.test_rewrite_once_then_r2` |
 | OUT-3 | `llm`, `agent` | `test_llm.test_failures_reported_as_model_failure`, `test_agent.test_model_failure_gets_r3_and_keeps_code_content` |

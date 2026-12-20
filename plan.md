@@ -1,6 +1,6 @@
 # Development Plan: Restaurant Customer Support Agent
 
-**Version:** 2.25 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
+**Version:** 2.27 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
 
 ## 1. How this plan is used
 
@@ -27,7 +27,7 @@
 ```
 raw_data/restaurant_orders.csv     original dataset, read-only
 docs/                              requirements, design, data validation
-support_agent/                     the agent package (core modules, fixed texts, LLM layer, CLI, skills)
+support_agent/                     the agent package (core modules, fixed texts, LLM layer, CLI, web page, skills)
 tools/                             data validation tool, evaluation runner
 tests/                             unit tests, independent reference, evaluation cases
 output/                            runtime output: escalation log and trace (not tracked)
@@ -311,6 +311,16 @@ The evaluation covers English only. Replies in Chinese stay available but are no
 - **Verify:** show the test output from the clone.
 - **Status:** Done (2026-12-20): https://github.com/hongyaofei/restaurant-support-agent
 
+### Phase 6 — Web page
+
+**6.1 Local web page**
+- **Do:** a second way into the agent: a web page served on this computer only, next to the command line, which stays as it is. Rules: FS-12, SAF-7, OUT-5. The agent's rules, checks and logs are not changed.
+- **Where:** `support_agent/web.py`, `support_agent/web.html`, `tests/test_web.py`
+- **Output:** a runnable `python -m support_agent.web`.
+- **Done when:** the tests pass, each open page is its own conversation, requests under another host name are refused, and a session with the real model works in a browser.
+- **Verify:** tests; a short session in a browser.
+- **Status:** Done (2026-12-20): tests pass, and a session with the real model worked in a browser.
+
 ## 4. Decision log (confirmed technical decisions)
 
 | Date | Decision | Where it is detailed |
@@ -350,6 +360,7 @@ The evaluation covers English only. Replies in Chinese stay available but are no
 | 2026-12-20 | Evaluation results stay local; the cases and the runner are published | steps 4.1, 4.2 |
 | 2026-12-20 | Public repository named `restaurant-support-agent`, under the MIT license | step 5.3, `LICENSE` |
 | 2026-12-20 | The evaluation covers English only; Chinese support stays as it is and is listed as not evaluated | steps 4.1, 4.2, KL-12 |
+| 2026-12-20 | A local web page next to the command line, using only the standard library | step 6.1, SAF-7 |
 
 ## 5. Open items
 
@@ -386,3 +397,5 @@ None.
 | 2026-12-20 | v2.23: the evaluation is limited to English, so steps 4.1 and 4.2 are completed (requirements 1.12); step 4.3 and gate G4 are next. |
 | 2026-12-20 | v2.24: step 4.3 completed; remaining wording problems listed (requirements 1.13) and one evaluation check widened; gate G4 is next. |
 | 2026-12-20 | v2.25: gate G4 passed; all steps of the plan are done. |
+| 2026-12-20 | v2.26: step 6.1 added and built: a local web page (requirements 1.14, design 1.13). |
+| 2026-12-20 | v2.27: step 6.1 completed. |
