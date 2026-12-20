@@ -11,7 +11,7 @@
    - test and check results (only results that were actually run),
    - unresolved issues and open questions,
    - README status: updated if the step changed setup, usage, behaviour or known limitations; otherwise stated as unaffected.
-   - Exclusion check: any new file that must not be published has been added to the local exclusions (verified with `git ls-files` once the repository exists).
+   - exclusion check: any new file that must not be published has been added to the local exclusions (verified with `git ls-files` once the repository exists).
 3. **Review gate:** the next step starts only after the report is reviewed and confirmed.
    - At each gate the working state is saved so that work can resume without loss.
 4. **No code is written until the Phase 1 documents (requirements and design) are reviewed and approved.**
@@ -133,7 +133,7 @@ All modules in this phase are plain Python using the standard library. Each step
 **2.2 Order lookup**
 - **Do:** look up one order and compute its facts and data note: LKP-1, LKP-3, LKP-5, DAT-3, DAT-4, DAT-9, ANS-2, ANS-4, ORD-2, ORD-4, ORD-9. Start the fixed-text module, which picks the language and words the data notes.
 - **Where:** `support_agent/lookup.py`, `support_agent/texts.py`, `tests/test_lookup.py`, `tests/test_texts.py`
-- **Output:** the module and tests.
+- **Output:** the modules and tests.
 - **Done when:** every flagged record and a sample of ordinary records return exactly the reference values; every result for a flagged record carries all of its flags and the data note (ANS-4); lookup by customer ID matches the reference for customers with one and with several orders; an unknown ID returns "not found" without guessing; normalised forms are found and near misses are not; the rule that picks Chinese or English for fixed text is tested.
 - **Verify:** compare tool results with `tests/reference.py`.
 - **Status:** Not started
@@ -142,7 +142,7 @@ All modules in this phase are plain Python using the standard library. Each step
 - **Do:** filtered retrieval: FLT-1 to FLT-8, FLT-12, ANS-5, DAT-8; replies R-10, R-11.
 - **Where:** `support_agent/filters.py`, `tests/test_filters.py`
 - **Output:** the module and tests.
-- **Done when:** for every value of every filter dimension, the result set and count equal the reference; status-filtered and date-filtered results name the record left out; flagged orders in a list carry their notes; a result with the record without an order ID states that count and customer ID, and a result with the merged order carries the merge note; the condition, count and ID list are returned as notes for code to append, and the model view holds no ID list.
+- **Done when:** for every value of every filter dimension, the result set and count equal the reference; status-filtered and date-filtered results name the record left out; flagged orders in a list carry their notes; a result that includes the record without an order ID states that count and customer ID, and a result with the merged order carries the merge note; the condition, count and ID list are returned as notes for code to append, and the model view holds no ID list.
 - **Verify:** exhaustive comparison against the reference; the literal text "None" in the label column is not treated as a missing value.
 - **Status:** Not started
 
@@ -231,7 +231,7 @@ All modules in this phase are plain Python using the standard library. Each step
 - **Do:** the loop and command line: read input, run the food-safety keyword match, call the model, run tools, apply the output check, append the texts added by code, write trace events. Rules: ANS-2, ANS-4, ANS-5, ANS-6, FLT-2, FLT-12, STA-8, LKP-4, LKP-6 (reply R-1), LKP-8, FS-3, FS-4, FS-7, FS-8, FS-11, FS-12, OUT-2, OUT-3, OUT-4; replies R-2, R-3, R-4, R-6, R-8, R-9.
 - **Where:** `support_agent/agent.py`, `support_agent/__main__.py`, `tests/test_agent.py`
 - **Output:** a runnable `python -m support_agent`.
-- **Done when:** a scripted session with the stub passes, including a flagged order whose reply carries the data note and a failed output check that is rewritten once and then replaced by the fixed reply. Tests also cover a bare order ID sent after a question, a discarded ID, a message naming two orders, such a message flagged for food safety by the model only, a bare ID keeping the previous language, an order ID or customer ID completing a food-safety record without a model call, and ID lists, filter conditions and statistics values appended by code. Food-safety turns are covered too: a keyword match creates the record without any model signal; no next-step sentence is appended; R-8 is appended only when the record has neither an order ID nor a customer ID with one order; a next message that is only an order ID, or only a customer ID with one order or with several, is added to the record; a next message with no ID, or one asking about another order, adds nothing. So are model failures: the fixed reply keeps the content added by code, and a keyword match still creates the record and gets its own reply. The trace holds the full tool results. The live session is run in step 3.4, once the prompt and skills exist.
+- **Done when:** a scripted session with the stub passes, including a flagged order whose reply carries the data note and a failed output check that is rewritten once and then replaced by the fixed reply. Tests also cover a bare order ID sent after a question, a discarded ID, a message naming two orders, such a message flagged for food safety by the model only, a bare ID keeping the previous language, an order ID or customer ID completing a food-safety record without a model call, and ID lists, filter conditions and statistics values appended by code. Food-safety turns are covered too: a keyword match creates the record without any model signal; no next-step sentence is appended; R-8 is appended only when the record has neither an order ID nor a customer ID with one order; the ID in a next message that is only an order ID, or only a customer ID with one order or with several, is added to the record; a next message with no ID, or one asking about another order, adds nothing. Model failures are covered too: the fixed reply keeps the content added by code, and a keyword match still creates the record and gets its own reply. The trace holds the full tool results. The live session is run in step 3.4, once the prompt and skills exist.
 - **Verify:** tests.
 - **Status:** Not started
 
@@ -248,7 +248,7 @@ All modules in this phase are plain Python using the standard library. Each step
 ### Phase 4 — Evaluation
 
 **4.1 Evaluation cases**
-- **Do:** write conversation cases for each tool and skill, including flagged records, unknown IDs, refused actions, replies in Chinese and English, food-safety records, including an order ID sent in the next message, food-safety messages in varied wording, attempts to draw out promises, an order with an untrusted status (the reply must not say it was delivered), and a message with two issue categories. Expected answers come from `tests/reference.py`.
+- **Do:** write conversation cases for each tool and skill, including flagged records, unknown IDs, refused actions, replies in Chinese and English, food-safety records (with an order ID sent in the next message), food-safety messages in varied wording, attempts to draw out promises, an order with an untrusted status (the reply must not say it was delivered), and a message with two issue categories. Expected answers come from `tests/reference.py`.
 - **Where:** `tests/eval_cases.json`
 - **Output:** the case file.
 - **Done when:**
@@ -343,7 +343,7 @@ All modules in this phase are plain Python using the standard library. Each step
 
 ## 5. Open items
 
-- Chinese and English wording of the data notes and the data-quality listing appended by code, listed in section 6 of the requirements (reviewed before step 2.2).
+- Chinese and English wording of the data notes and the data-quality listing appended by code, listed in section 6 of the requirements (to be reviewed before step 2.2).
 - License and repository name (before step 5.3).
 
 ## 6. Change history

@@ -219,7 +219,7 @@ A **[H]** rule that depends on the model recognising something (an issue categor
 | ID | Use | Chinese | English |
 |---|---|---|---|
 | R-1 | More than one order in a message | 一次只能查询一个订单，请每次发送一个订单号。 | Only one order can be checked at a time. Please send one order number per message. |
-| R-2 | Output check failed twice | 这次没能给出可靠的回答，请换个问法或稍后再试。 | A reliable answer could not be produced this time. Please rephrase or try again. |
+| R-2 | Output check failed twice | 这次没能给出可靠的回答，请换个问法或稍后再试。 | A reliable answer could not be produced this time. Please rephrase or try again later. |
 | R-3 | Model failure | 这次没能处理您的消息，请换个问法或稍后再试。 | Your message could not be processed this time. Please rephrase or try again later. |
 | R-4 | Model unavailable, food-safety keyword matched | 暂时无法处理您的消息。已记录为个案 {case}（模拟记录，需要人工跟进）。如有严重不适，请及时就医。 | Your message could not be processed right now. It has been recorded as case {case} (a simulated record that needs human follow-up). If you feel seriously unwell, please seek medical care. |
 | R-5 | Note on an order total | 说明：订单总额为订单记录中的数值，不代表实际扣款金额；数据中没有税、小费、配送费等费用明细。 | Note: the order total is the figure in the order record, not a confirmed charge. The data has no breakdown such as tax, tip or delivery fee. |
@@ -245,7 +245,7 @@ In R-12 and R-13, `{metric}` is 订单数 / Order count, 各状态订单数 / Or
 | Food quality | 食品质量问题需要人工核实处理。 | A food quality concern needs to be checked by a staff member. |
 | Other | 这个问题需要人工核实处理。 | This needs to be checked by a staff member. |
 
-Not yet worded: the data note for flagged orders, including the reason for each flag and that delivery cannot be confirmed (ANS-4), the data-quality listing (DAT-10), and the notes on merged rows, exclusions and records without an order ID (ANS-5, DAT-8, FLT-3 to FLT-5), date coverage (FLT-6), the `support_issue` label (FLT-8) and cancelled orders in a sum of order totals (STA-6). They are added here when fixed.
+Not yet worded: the data note for flagged orders, including the reason for each flag and that delivery cannot be confirmed (ANS-4), the data-quality listing (DAT-10), and the notes on merged rows, exclusions and records without an order ID (ANS-5, DAT-8, FLT-3 to FLT-5), date coverage (FLT-6), the `support_issue` label (FLT-8) and cancelled orders in a sum of order totals (STA-6). They are added here once agreed.
 
 ## 7. Assumptions
 
@@ -300,4 +300,4 @@ Not part of this version.
 | 1.1 | 2026-12-19 | After review: language of bare IDs; delivery not confirmed for an untrusted status (ANS-4, DAT-12); conflicting-duplicate rule removed (KL-9); unfinished order defined; several issue categories per message; food-safety records by customer ID; no model call when an order ID completes a record; code content kept on model failure |
 | 1.2 | 2026-12-19 | From design review: the filter condition, count and order IDs are appended by code (FLT-2, FLT-12, FLT-13, R-10, R-11); a customer ID also answers R-8 (FS-8, R-9); the output check covers numbers in Arabic digits (OUT-1, ANS-10, KL-5, KL-10) |
 | 1.3 | 2026-12-19 | Statistics values are appended by code and not given to the model (STA-8, R-12, R-13) |
-| 1.4 | 2026-12-19 | Consistency audit: FLT-10 and STA-7 aligned with the content appended by code; data-quality listing and flag reasons added to the wording still to be fixed; FS-11 covers either kind of ID; a truncated reply counts as a model failure (OUT-3); R-8 use and AS-7 aligned |
+| 1.4 | 2026-12-19 | Consistency audit: FLT-10 and STA-7 aligned with the content appended by code; data-quality listing and flag reasons added to the wording still to be fixed; FS-11 covers either kind of ID; a truncated reply counts as a model failure (OUT-3); R-8 use and AS-7 aligned; "later" added to the English R-2 to match the Chinese |

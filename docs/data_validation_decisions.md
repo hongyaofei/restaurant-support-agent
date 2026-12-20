@@ -1,6 +1,6 @@
 # Data Validation Findings and Decisions
 
-**Project:** Restaurant Customer Support AI Agent
+**Project:** Restaurant Customer Support Agent
 **Status:** Draft v0.3, basis for the Data Validation Report
 **Date:** 2026-12-18, updated 2026-12-19
 **Dataset:** `raw_data/restaurant_orders.csv` (101 rows, 14 columns). The file is never modified.
@@ -82,6 +82,6 @@ After the merge the dataset has **100 records**. Six records have field-level fl
 | ID | Statement |
 |---|---|
 | V-1 | The data has no data dictionary. The sets of allowed values are inferred from the data: statuses Pending, Preparing, Out for Delivery, Delivered, Cancelled; payments Paid, Refunded, Voided; channels App, Web, Phone, POS, Fax |
-| V-2 | "Impossible" and "valid" are our definitions, not the client's. They are written here so they can be explained |
+| V-2 | "Impossible" and "valid" are our definitions, not the client's |
 
 Assumptions about what fields mean (estimated time, currency) are AS-1 and AS-2 in `docs/requirements.md`.
