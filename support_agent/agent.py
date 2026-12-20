@@ -14,9 +14,14 @@ from support_agent.lookup import id_only, lookup_ids
 
 MAX_TOOL_ROUNDS = 5
 
-# Placeholder until the prompt and the skills are written (plan step 3.4).
-PROMPT = ("You answer questions about restaurant orders, using only the tool results. "
-          "Reply in the language given with the message.")
+# Joined into the system prompt when the agent starts. A missing file stops the program.
+# The Chinese wording is left out for English replies, so that nothing can slip in from it.
+PROMPT_FILES = {
+    "en": ("prompt.txt", "skills/food-safety.md", "skills/issue-handling.md"),
+    "zh": ("prompt.txt", "skills/food-safety.md", "skills/issue-handling.md", "chinese.txt"),
+}
+
+LANGUAGE_NAMES = {"zh": "Chinese", "en": "English"}
 
 # Notes that hold the result itself; the others, apart from next steps, explain it.
 RESULT_NOTES = ("condition", "id_list", "stat_values")
@@ -34,11 +39,11 @@ class Session:
 
 class Agent:
     def __init__(self, dataset: Dataset, notify: Callable[[str], None] = print,
-                 system: str = PROMPT, trace_log: Path = trace.LOG_PATH,
-                 escalation_log: Path = escalation.LOG_PATH):
+                 trace_log: Path = trace.LOG_PATH, escalation_log: Path = escalation.LOG_PATH):
         self.dataset = dataset
         self.notify = notify  # shows a text at once, before the reply is ready
-        self.system = system
+        self.system = {lang: load_prompt(lang) for lang in PROMPT_FILES}
+        self.data_words = guard.words_in_data(dataset)
         self.trace_log = trace_log
         self.escalation_log = escalation_log
         self.session = Session()
@@ -94,7 +99,7 @@ class Agent:
         rounds = 0
         rewritten = False
         while True:
-            response = llm.call(self.system, messages, tools.SCHEMAS,
+            response = llm.call(self.system[lang], messages, tools.SCHEMAS,
                                 on_wait=lambda seconds: self.rate_limited(seconds, lang))
             self.log("model_call", **response.log)
             if isinstance(response, llm.ModelFailure):
@@ -119,16 +124,14 @@ class Agent:
                 return texts.reply("one_order_only", lang)
 
             unsupported = guard.check(response.text, [result.view for result in results])
-            self.decide("output_check", text=response.text, unsupported=unsupported)
-            if not unsupported:
+            mixed = guard.mixed_language(response.text, lang, self.data_words)
+            self.decide("output_check", text=response.text, unsupported=unsupported, mixed=mixed)
+            if not unsupported and not mixed:
                 return response.text
             if rewritten:
                 return texts.reply("no_reliable_answer", lang)
             rewritten = True
-            messages.append({"role": "user", "content":
-                             "These values are not in the tool results: "
-                             f"{', '.join(unsupported)}. Write the reply to the asker again, "
-                             "using only values from the tool results."})
+            messages.append({"role": "user", "content": rewrite_request(unsupported, mixed, lang)})
 
     def run_tool(self, call, turn: tools.Turn, results: list[ToolResult]) -> dict:
         """Run one tool call and return the message block with its model view."""
@@ -192,12 +195,27 @@ class Agent:
                     path=self.trace_log, **data)
 
 
+def load_prompt(lang: str, folder: Path = Path(__file__).parent) -> str:
+    return "\n".join((folder / name).read_text(encoding="utf-8") for name in PROMPT_FILES[lang])
+
+
 def model_input(turn: tools.Turn, lang: str) -> str:
     parts = [f"<message>\n{turn.message}\n</message>",
-             f"<reply_language>{'Chinese' if lang == 'zh' else 'English'}</reply_language>"]
+             f"<reply_language>{LANGUAGE_NAMES[lang]}</reply_language>"]
     if turn.previous_message:
         parts.insert(0, f"<previous_message>\n{turn.previous_message}\n</previous_message>")
     return "\n".join(parts)
+
+
+def rewrite_request(unsupported: list[str], mixed: list[str], lang: str) -> str:
+    problems = []
+    if unsupported:
+        problems.append(f"These values are not in the tool results: {', '.join(unsupported)}. "
+                        "Use only values from the tool results.")
+    if mixed:
+        problems.append(f"These words are not {LANGUAGE_NAMES[lang]}: {', '.join(mixed)}. "
+                        f"Write only in {LANGUAGE_NAMES[lang]}.")
+    return " ".join([*problems, "Write the reply to the asker again."])
 
 
 def unique(items: list[str]) -> list[str]:

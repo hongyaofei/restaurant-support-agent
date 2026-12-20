@@ -1,6 +1,6 @@
 # Development Plan: Restaurant Customer Support Agent
 
-**Version:** 2.16 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
+**Version:** 2.17 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
 
 ## 1. How this plan is used
 
@@ -236,12 +236,12 @@ All modules in this phase are plain Python using the standard library. Each step
 - **Status:** Done (2026-12-20)
 
 **3.4 Skills and system prompt**
-- **Do:** write two skills, `food-safety` and `issue-handling`, and the system prompt, covering the **[E]** rules: ANS-1, ANS-3, ANS-7 to ANS-10, DAT-5, DAT-6, DAT-11, DAT-12, LKP-2, LKP-7, FLT-9 to FLT-11, FLT-13, STA-5, STA-7, ORD-1, ORD-3, ORD-5, ORD-6, ORD-8, ORD-10 to ORD-13, ISS-1, ISS-4, FS-1, FS-10, SAF-2 to SAF-6. The agent reads both skills at startup into the system prompt (FR-8). Skills do not repeat limits enforced in code or the next-step sentences. The prompt also asks for no numbered lists (design section 6).
-- **Where:** `support_agent/skills/`, `support_agent/prompt.txt`, loading in `support_agent/agent.py`
+- **Do:** write two skills, `food-safety` and `issue-handling`, and the system prompt, covering the **[E]** rules: ANS-1, ANS-3, ANS-7 to ANS-10, DAT-5, DAT-6, DAT-11, DAT-12, LKP-2, LKP-7, FLT-9 to FLT-11, FLT-13, STA-5, STA-7, ORD-1, ORD-3, ORD-5, ORD-6, ORD-8, ORD-10 to ORD-13, ISS-1, ISS-4, FS-1, FS-10, SAF-2 to SAF-6. The agent reads both skills at startup into the system prompt (FR-8). Skills do not repeat limits enforced in code or the next-step sentences. The prompt also asks for no numbered lists (design section 6). Keep Chinese and English apart: OUT-6.
+- **Where:** `support_agent/skills/`, `support_agent/prompt.txt`, `support_agent/chinese.txt`, loading in `support_agent/agent.py`, language check in `support_agent/guard.py`
 - **Output:** the two skills and the prompt.
 - **Done when:** a test shows both skills are part of the system prompt the agent sends; every **[H]** rule in the traceability table points to code and a test, not to a skill or the prompt; a short live session works end to end.
 - **Verify:** that test; review against the traceability table in `docs/design.md`; a transcript of the live session saved under `output/` (not tracked).
-- **Status:** Not started
+- **Status:** Done (2026-12-20): two live sessions, 18 turns. The first showed mixed languages and an untrue "recorded"; neither came back in the second.
 
 **Gate G3:** the working agent reviewed before evaluation.
 
@@ -343,6 +343,7 @@ All modules in this phase are plain Python using the standard library. Each step
 | 2026-12-20 | `requirements.txt` pins the SDK and all of its dependencies, so that a reinstall gives the tested versions | step 3.1 |
 | 2026-12-20 | Model settings: effort `medium` and `max_tokens` 16,000 to start with, reviewed with the evaluation results | design section 9 |
 | 2026-12-20 | A rate limit is announced to the asker and waited for at most 30 seconds | OUT-5, R-14, design section 9 |
+| 2026-12-20 | Chinese and English are not mixed in a reply: the Chinese wording is given to the model only for Chinese replies, and code checks the result | OUT-6, design sections 6 and 9 |
 
 ## 5. Open items
 
@@ -370,3 +371,4 @@ All modules in this phase are plain Python using the standard library. Each step
 | 2026-12-20 | v2.14: step 3.1 completed. |
 | 2026-12-20 | v2.15: step 3.2 completed; model settings added to the design (1.8), and the food-safety lines are appended by `agent.py` instead of being returned by the tool. |
 | 2026-12-20 | v2.16: step 3.3 completed; handling of rate limits added (requirements 1.7, design 1.9). |
+| 2026-12-20 | v2.17: step 3.4 completed; language separation added (requirements 1.8, design 1.10); gate G3 is next. |

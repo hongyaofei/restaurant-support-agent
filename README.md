@@ -9,8 +9,9 @@ or cancel an order.
 data validation tool, order lookup, filtered retrieval, statistics, the
 data-quality listing, the output check, food-safety records, next-step advice,
 the trace log, the language-model call, its tool definitions and the
-conversation loop are done. The agent runs from the command line, but still with
-a placeholder prompt: the system prompt and the skills are the next step.
+conversation loop, the system prompt and the skills are done. The agent runs from
+the command line. Its answers have been tried in short sessions only; a
+systematic evaluation is the next phase.
 
 ## Running the agent
 
@@ -47,11 +48,13 @@ python3.13 -m venv .venv
     (the next step for a customer issue)
   - Conversation: `__main__.py` (command line), `agent.py` (one turn, from the
     message to the complete reply)
+  - Instructions for the language model: `prompt.txt`, `chinese.txt` (terms for
+    Chinese replies), `skills/` (food safety, issue handling)
   - Language model: `llm.py` (the model call), `tools.py` (describes the tools
     to the model, checks its requests and runs them)
   - Shared code: `data.py` (loads the data and marks unreliable fields),
     `texts.py` (fixed sentences in Chinese and English), `guard.py` (checks the
-    numbers and IDs in a reply), `trace.py` (local log of every run)
+    numbers, IDs and language of a reply), `trace.py` (local log of every run)
 - `tests/`: automated tests; `reference.py` computes the expected answers
   separately from the agent
 - `tools/`: scripts run by a developer, not by the agent

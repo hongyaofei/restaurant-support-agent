@@ -1,6 +1,6 @@
 # Design: Restaurant Customer Support Agent
 
-**Version:** 1.9 (approved) · **Date:** 2026-12-20
+**Version:** 1.10 (approved) · **Date:** 2026-12-20
 
 This document states **how** the agent is built. What it must and must not do is defined in `docs/requirements.md` and referred to here by rule ID. Data trust decisions are in `docs/data_validation_decisions.md`; the order of work is in `plan.md`.
 
@@ -24,7 +24,7 @@ The only third-party dependency is the model provider's SDK (Anthropic). Everyth
 | `support_agent/filters.py` | One-condition retrieval | `filter_orders(dataset, field, value) -> ToolResult` | FR-2, FLT |
 | `support_agent/stats.py` | Counts and sums | `statistics(dataset, metric, group_by) -> ToolResult` | FR-3, STA |
 | `support_agent/quality.py` | Data-quality listing | `list_issues(dataset) -> ToolResult` | FR-4, DAT-10 |
-| `support_agent/guard.py` | Output check; decide whether the amount note applies | `check(reply, views) -> list of unsupported values`, `needs_amount_note(reply, totals)` | OUT-1, ORD-7, SAF-1 |
+| `support_agent/guard.py` | Output check; decide whether the amount note applies | `check(reply, views) -> list of unsupported values`, `mixed_language(reply, lang, data_words) -> list of words`, `needs_amount_note(reply, totals)` | OUT-1, OUT-6, ORD-7, SAF-1 |
 | `support_agent/escalation.py` | Keyword match; append-only food-safety log | `keyword_match(text)`, `record(...) -> case, needs_id`, `supplement(dataset, case, message, ...)` | FR-5, FS |
 | `support_agent/advice.py` | Next step for each issue category | `next_steps(categories) -> ToolResult` | FR-6, ISS-2, ISS-3 |
 | `support_agent/texts.py` | Detect the language; every fixed text and note in Chinese and English | `language(message, previous)`, `render(note, lang)`, `reply(name, lang, ...)` | ANS-2, ANS-4, ANS-5 |
@@ -92,7 +92,7 @@ All tools are read-only except `report_food_safety`, which only appends to its l
 | `filter_orders` | `filters.py` | `field`: status, channel, restaurant, city, label or date; `value` | `field`, `value`, `count`. **No ID list.** | Condition, ID list, exclusions, records without ID, merge, label meaning, date coverage, data notes of flagged orders | Unknown value: allowed values returned. Bad date: format returned |
 | `get_statistics` | `stats.py` | `metric`: order_count, status_counts, total_sum or refund_sum; `group_by`: none, restaurant, channel or city | `metric`, `group_by`. **No values.** | Values (R-12, R-13), exclusions, merge, records without ID; cancelled portion for `total_sum` (STA-6) | Unknown metric or group: allowed values returned |
 | `list_data_issues` | `quality.py` | none | Number of flagged records and of merges | The full listing (DAT-10) | — |
-| `report_issue` | `advice.py` | `categories`: refund_or_billing, missing_or_wrong_item, not_received_or_late, food_quality, other | `{"noted": true}` | Next-step sentences (R-7) | Unknown category: allowed values returned |
+| `report_issue` | `advice.py` | `categories`: refund_or_billing, missing_or_wrong_item, not_received_or_late, food_quality, other | `{"next_step_added": true}` | Next-step sentences (R-7) | Unknown category: allowed values returned |
 | `report_food_safety` | `escalation.py` | none | `{"recorded": true}`, **no case number** | None: the case number is kept in the turn, and `agent` appends R-6, and R-8 if needed | If the log cannot be written, the turn fails with R-3 and the error is logged |
 
 `filter_orders` ignores case and surrounding spaces in `value`; otherwise the match is exact. Order IDs are listed in the order of the source file.
@@ -110,7 +110,7 @@ All tools are read-only except `report_food_safety`, which only appends to its l
 7. **Model loop:** run requested tools, return their views, collect their notes; stop at a text reply. If the provider limits the rate, R-14 is shown while the turn is still running (OUT-5). At most 5 rounds, after which the turn counts as a model failure. One message gives at most one food-safety record: if step 5 already wrote it, `report_food_safety` adds nothing.
 8. **Model failure** (timeout, API error, refusal, truncated reply): if the keyword matched, reply R-4 alone; otherwise R-3, followed by everything code has already collected.
 9. **Several lookup IDs:** the body is R-1. Tool notes are dropped; next-step sentences and food-safety lines are kept.
-10. Otherwise **output check** on the model's text. If it fails, the model is told which values are unsupported and rewrites once; if it fails again the body is R-2.
+10. Otherwise **output check** on the model's text. If it fails, the model is told which values are unsupported or which words are in the wrong language, and rewrites once; if it fails again the body is R-2.
 11. **Assemble** the reply: body, filter lines (R-10, R-11) or statistics lines (R-12, R-13), data notes or listing, amount note (R-5), next-step sentences (R-7, omitted if food safety was detected), food-safety lines (R-6, then R-8).
 12. Update the session state and log the reply.
 
@@ -121,7 +121,9 @@ All tools are read-only except `report_food_safety`, which only appends to its l
 3. An amount, meaning a number written with `$` or a decimal point, is compared only with the amounts in the model views, which are the only values written with decimals there. `$29.00` is therefore not supported by a difference of 29 minutes, nor `12.00` by the month in `2026-12-02`.
 4. Dates and times are not parsed: their parts are compared as separate numbers.
 
-With no tool call there are no model views, so any number or ID in the reply is unsupported. The system prompt asks for no numbered lists, so that list markers are not taken for data. Text appended by code is not checked. Limits: KL-5 and KL-10.
+5. Language (OUT-6): an English reply must have no Chinese characters. In a Chinese reply, every English word of two or more letters must occur in the values or column names of the order records.
+
+With no tool call there are no model views, so any number or ID in the reply is unsupported. The system prompt asks for no numbered lists, so that list markers are not taken for data. Text appended by code is not checked. Limits: KL-5, KL-10 and KL-11.
 
 ## 7. Session state
 
@@ -173,7 +175,7 @@ Credentials, request headers and model-internal reasoning are never written (LOG
 ## 9. Model, prompt and skills
 
 - `llm.py` holds the model ID (Haiku 5.5 tier), a 30-second timeout and one retry, 1 second later, after a timeout, connection or server error. After a rate limit it waits as long as the provider asks, up to 30 seconds (OUT-5). The SDK's own retries are turned off, because they would wait without a limit and without telling the asker. Effort is `medium`, and `max_tokens` is 16,000, a limit that also covers the model's thinking; both are reviewed with the evaluation results. The API key is read from an environment variable; without it no request is sent and the call is a model failure.
-- At startup `agent.py` reads `support_agent/prompt.txt`, `support_agent/skills/food-safety.md` and `support_agent/skills/issue-handling.md` and joins them into the system prompt. A missing file stops the program.
+- At startup `agent.py` reads `support_agent/prompt.txt`, `support_agent/skills/food-safety.md` and `support_agent/skills/issue-handling.md` and joins them into the system prompt. For Chinese replies, `support_agent/chinese.txt` is added with the Chinese terms to use; the other files hold no Chinese, so that in an English turn the model is given none. A missing file stops the program.
 - The prompt and skills cover the **[E]** rules. They do not repeat limits enforced in code or the fixed sentences.
 
 | Code decides | The model decides |
@@ -250,6 +252,7 @@ The model's decisions are **[E]**: they are measured by evaluation, not guarante
 | OUT-3 | `llm`, `agent` | `test_llm.test_failures_reported_as_model_failure`, `test_agent.test_model_failure_gets_r3_and_keeps_code_content` |
 | OUT-4 | `agent` | `test_agent.test_model_down_with_keyword_gets_r4` |
 | OUT-5 | `llm`, `agent` | `test_llm.test_rate_limit_wait_is_announced_and_capped`, `test_agent.test_rate_limit_notice_is_shown_at_once` |
+| OUT-6 | `guard`, `agent` | `test_guard.test_mixed_language_found`, `test_agent.test_mixed_language_is_rewritten_then_r2` |
 | LOG-1 | `trace` | `test_trace.test_every_event_type` |
 | LOG-2 | `trace` | `test_trace.test_no_credentials_or_reasoning` |
 | LOG-3 | `trace`, `escalation` | `test_trace.test_logs_under_output_and_ignored` |

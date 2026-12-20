@@ -38,7 +38,7 @@ class AdviceTest(unittest.TestCase):
             with self.subTest(category=category):
                 self.assertEqual(sentences([category], "zh"), [expected[0]])
                 self.assertEqual(sentences([category], "en"), [expected[1]])
-                self.assertEqual(next_steps([category]).view, {"noted": True})
+                self.assertEqual(next_steps([category]).view, {"next_step_added": True})
 
     def test_sentences_once_in_table_order(self):
         everything = [text for text, _ in SENTENCES.values()]

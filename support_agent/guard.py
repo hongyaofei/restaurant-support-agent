@@ -1,12 +1,18 @@
-"""Check the model's text against the tool results it was based on."""
+"""Check the model's text: its values against the tool results, and its language."""
 
 import json
 import re
 from decimal import Decimal
 
+from support_agent.data import Dataset
+
 # Order, customer and restaurant IDs.
 ID = re.compile(r"(?<![A-Za-z0-9])[TCR][0-9]+(?![A-Za-z0-9])", re.IGNORECASE)
 NUMBER = re.compile(r"(\$\s*)?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)")
+
+CHINESE = re.compile(r"[\u4e00-\u9fff]+")
+# Single letters are left out: "T" and "C" are used to describe IDs.
+ENGLISH = re.compile(r"[A-Za-z_]{2,}")
 
 
 def check(reply: str, views: list[dict]) -> list[str]:
@@ -24,6 +30,23 @@ def check(reply: str, views: list[dict]) -> list[str]:
         if value not in (amounts if is_amount else values):
             unsupported.append(text)
     return list(dict.fromkeys(unsupported))
+
+
+def mixed_language(reply: str, lang: str, data_words: set[str]) -> list[str]:
+    """Chinese in an English reply, or English words in a Chinese one, apart from
+    words that come from the order records."""
+    if lang == "en":
+        found = CHINESE.findall(reply)
+    else:
+        found = [word for word in ENGLISH.findall(reply) if word.lower() not in data_words]
+    return list(dict.fromkeys(found))
+
+
+def words_in_data(dataset: Dataset) -> set[str]:
+    """Every English word in the values and column names of the records."""
+    return {word.lower() for record in dataset.records
+            for item in record.values.items() for text in item
+            for word in ENGLISH.findall(text)}
 
 
 def needs_amount_note(reply: str, totals: list[str]) -> bool:

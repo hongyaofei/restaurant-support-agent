@@ -18,10 +18,12 @@ import httpx2
 
 from support_agent import __main__ as command_line
 from support_agent import data, llm, texts
-from support_agent.agent import MAX_TOOL_ROUNDS, Agent, Session
+from support_agent.agent import MAX_TOOL_ROUNDS, Agent, Session, load_prompt
+from support_agent.guard import CHINESE
 from support_agent.lookup import lookup
 from tests import reference
 
+PACKAGE = Path(data.__file__).parent
 LOG = {"model": "stub", "input_tokens": 1, "output_tokens": 1, "duration": 0.0,
        "stop_reason": "end_turn"}
 FAILURE = llm.ModelFailure("APITimeoutError", "timed out", LOG)
@@ -47,7 +49,7 @@ class AgentTest(unittest.TestCase):
         self.trace_log = Path(folder.name) / "output" / "trace.jsonl"
         self.escalation_log = Path(folder.name) / "output" / "escalations.jsonl"
         self.notices = []
-        self.agent = Agent(self.dataset, notify=self.notices.append, system="system text",
+        self.agent = Agent(self.dataset, notify=self.notices.append,
                            trace_log=self.trace_log, escalation_log=self.escalation_log)
 
     def ask(self, message, *script):
@@ -193,6 +195,17 @@ class AgentTest(unittest.TestCase):
         self.assertIn("999.99", self.requests[-1][-1]["content"])
         self.assertNotIn("888.88", reply)
 
+    def test_mixed_language_is_rewritten_then_r2(self):
+        mixed = say("T101 is delivered (已送达).")
+        calls = use("lookup_order", id="T101")
+        self.assertEqual(self.ask("status of T101?", calls, mixed, say("T101 was delivered.")),
+                         "T101 was delivered.")
+        self.assertIn("已送达", self.requests[-1][-1]["content"])
+        self.assertEqual(self.ask("status of T101?", calls, mixed, mixed),
+                         texts.reply("no_reliable_answer", "en"))
+        self.assertEqual(self.ask("T101 到了吗", calls, say("T101 has arrived。"),
+                                  say("T101 已送达。")), "T101 已送达。")
+
     def test_rewrite_that_passes_is_sent(self):
         reply = self.ask("status of T101?", use("lookup_order", id="T101"),
                          say("T102 was delivered."), say("T101 was delivered."))
@@ -319,7 +332,20 @@ class AgentTest(unittest.TestCase):
             "question", "model_call", "tool_call", "model_call", "decision", "decision", "reply"])
         self.assertEqual(self.events("reply")[0]["text"], reply)
 
-    def test_model_blocks_go_back_unchanged(self):
+    def test_missing_prompt_file_stops_the_program(self):
+        with self.assertRaises(FileNotFoundError):
+            load_prompt("en", self.trace_log.parent)
+
+    def test_chinese_wording_only_for_chinese_replies(self):
+        wording = (PACKAGE / "chinese.txt").read_text(encoding="utf-8")
+        for status, chinese in texts.STATUS_NAMES_ZH.items():
+            self.assertIn(f"{status} {chinese}", " ".join(wording.split()))
+        for message, expected in (("你好", True), ("hello", False)):
+            with patch.object(llm, "call", return_value=FAILURE) as call:
+                self.agent.handle(message)
+            self.assertEqual(wording in call.call_args.args[0], expected)
+
+    def test_request_has_prompt_and_skills_and_model_blocks_go_back_unchanged(self):
         """One turn through the real SDK, with a fake network."""
         thinking = {"type": "thinking", "thinking": "", "signature": "abc"}
         tool_use = {"type": "tool_use", "id": "toolu_1", "name": "lookup_order",
@@ -341,7 +367,11 @@ class AgentTest(unittest.TestCase):
         with (patch.object(llm, "client", lambda: stub),
               patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test-key"})):
             self.assertEqual(self.agent.handle("status of T101?"), "T101 was delivered.")
-        self.assertEqual(bodies[0]["system"], "system text")
+        for body in bodies:
+            for name in ("prompt.txt", "skills/food-safety.md", "skills/issue-handling.md"):
+                self.assertIn((PACKAGE / name).read_text(encoding="utf-8"), body["system"])
+            # Nothing in an English turn gives the model a Chinese word.
+            self.assertNotRegex(json.dumps(body, ensure_ascii=False), CHINESE)
         _, assistant, results = bodies[1]["messages"]
         sent = [{k: v for k, v in block.items() if v is not None} for block in assistant["content"]]
         self.assertEqual(sent, [thinking, tool_use])

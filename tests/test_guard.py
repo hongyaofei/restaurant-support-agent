@@ -5,7 +5,7 @@ from pathlib import Path
 
 from support_agent import data
 from support_agent.filters import FIELDS, filter_orders
-from support_agent.guard import check, needs_amount_note
+from support_agent.guard import check, mixed_language, needs_amount_note, words_in_data
 from support_agent.lookup import lookup
 from support_agent.quality import list_issues
 from support_agent.stats import GROUPS, METRICS, statistics
@@ -108,6 +108,20 @@ class GuardTest(unittest.TestCase):
                 view = self.view(key)
                 reply = "；".join(str(value) for value in view["order"].values())
                 self.assertEqual(check(reply, [view]), [])
+
+    def test_mixed_language_found(self):
+        words = words_in_data(self.dataset)
+        for lang, reply, expected in (
+            ("en", "T101 is in Preparing status (制作中).", ["制作中"]),
+            ("en", "The order record shows T101 was delivered to New York.", []),
+            ("zh", "订单 T101 的状态为已送达，付款状态 Paid，渠道 App，城市 New York。", []),
+            ("zh", "`support_issue` 标记为 Late Delivery，总额 $42.50。", []),
+            ("zh", "请提供订单号（T开头）。", []),
+            ("zh", "您的 refund 需要人工核实，please wait。", ["refund", "please", "wait"]),
+            ("zh", "总额为 42.50 USD。", ["USD"]),
+        ):
+            with self.subTest(reply=reply):
+                self.assertEqual(mixed_language(reply, lang, words), expected)
 
     def test_amount_note(self):
         totals = ["42.50"]

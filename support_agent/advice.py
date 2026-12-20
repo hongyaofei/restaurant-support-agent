@@ -15,5 +15,5 @@ CATEGORIES = (
 def next_steps(categories: list[str]) -> ToolResult:
     if not set(categories) <= set(CATEGORIES):
         return ToolResult({"error": "unknown category", "allowed": list(CATEGORIES)}, [])
-    return ToolResult({"noted": True}, [
+    return ToolResult({"next_step_added": True}, [
         Note("next_step", {"category": name}) for name in CATEGORIES if name in categories])

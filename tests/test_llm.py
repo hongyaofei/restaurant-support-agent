@@ -174,7 +174,7 @@ class ToolsTest(unittest.TestCase):
                          len(reference.matching("order_status", "Pending")))
         self.assertEqual(views["get_statistics"], {"metric": "order_count", "group_by": "none"})
         self.assertEqual(views["list_data_issues"], {"flagged_records": 6, "merged_orders": 1})
-        self.assertEqual(views["report_issue"], {"noted": True})
+        self.assertEqual(views["report_issue"], {"next_step_added": True})
         self.assertEqual(views["report_food_safety"], {"recorded": True})
 
     def test_wrong_calls_return_an_error(self):

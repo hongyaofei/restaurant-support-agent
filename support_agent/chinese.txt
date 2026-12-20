@@ -1,0 +1,15 @@
+# Wording for Chinese replies
+
+Write everything in Chinese. Only values and column names from the order records may stay in
+English, such as a city, a channel or a label.
+
+- the order record shows: 订单记录显示
+- you reported: 您反映
+- marked as: 标记为
+- sum of order totals: 订单总额合计
+- order ID: 订单号; customer ID: 客户号
+- US dollars: 美元
+- Status names: Pending 待处理, Preparing 制作中, Out for Delivery 配送中, Delivered 已送达,
+  Cancelled 已取消
+- Payment status: Paid 已支付
+- To introduce a result: 查询结果如下。
