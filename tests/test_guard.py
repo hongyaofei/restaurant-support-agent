@@ -58,6 +58,11 @@ class GuardTest(unittest.TestCase):
         # The asker claimed 99.99; only tool results are passed in, so it has no support.
         self.assertEqual(check("您说的 99.99 美元", [self.view("T101")]), ["99.99"])
 
+    def test_ids_of_the_message_may_be_repeated(self):
+        message = "Cancel #t10079 of C01071, 2 items from R004"
+        self.assertEqual(check("I cannot cancel T10079 of C01071.", [], message), [])
+        self.assertEqual(check("T10080, 2 items, R004", [], message), ["T10080", "R004", "2"])
+
     def test_untrusted_value_is_rejected(self):
         self.assertEqual(check("a refund of 9999.99", [self.view("T10006")]), ["9999.99"])
 

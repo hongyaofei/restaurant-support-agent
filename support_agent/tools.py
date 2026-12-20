@@ -79,9 +79,10 @@ SCHEMAS = [
         "the reply automatically. Use it for questions about data quality, not about one order.",
         {}),
     schema(
-        "report_issue",
-        "Call this when the asker describes a problem with an order, with every category that "
-        "applies. A fixed next step for each is added to the reply automatically. Judge by what "
+        "get_next_step",
+        "Get the fixed next step when the asker describes a problem with an order, for every "
+        "category that applies. It is added to the reply automatically. This does not record, "
+        "log or report the problem. Judge by what "
         "the asker says, never by the support_issue label. Not for a plain request for "
         "information, and not for food safety.",
         {"categories": {"type": "array", "items": {"type": "string", "enum": list(CATEGORIES)}}},
@@ -109,7 +110,7 @@ def run(name: str, args: dict, turn: Turn) -> ToolResult:
         return statistics(turn.dataset, args["metric"], args.get("group_by", "none"))
     if name == "list_data_issues":
         return list_issues(turn.dataset)
-    if name == "report_issue":
+    if name == "get_next_step":
         return next_steps(args["categories"])
     record_food_safety(turn)
     return ToolResult({"recorded": True}, [])

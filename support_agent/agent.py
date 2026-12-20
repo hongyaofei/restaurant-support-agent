@@ -124,7 +124,8 @@ class Agent:
                     result.notes = [n for n in result.notes if n.kind == "next_step"]
                 return texts.reply("one_order_only", lang)
 
-            unsupported = guard.check(response.text, [result.view for result in results])
+            unsupported = guard.check(
+                response.text, [result.view for result in results], turn.message)
             mixed = guard.mixed_language(response.text, lang, allowed_words)
             self.decide("output_check", text=response.text, unsupported=unsupported, mixed=mixed)
             if not unsupported and not mixed:
@@ -212,7 +213,8 @@ def rewrite_request(unsupported: list[str], mixed: list[str], lang: str) -> str:
     problems = []
     if unsupported:
         problems.append(f"These values are not in the tool results: {', '.join(unsupported)}. "
-                        "Use only values from the tool results.")
+                        "Leave them out, even if the asker gave them, and describe the problem "
+                        "without them. Use only values from the tool results.")
     if mixed:
         problems.append(f"These words are not {LANGUAGE_NAMES[lang]}: {', '.join(mixed)}. "
                         f"Write only in {LANGUAGE_NAMES[lang]}.")

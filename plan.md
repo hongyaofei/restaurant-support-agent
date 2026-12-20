@@ -1,6 +1,6 @@
 # Development Plan: Restaurant Customer Support Agent
 
-**Version:** 2.18 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
+**Version:** 2.19 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
 
 ## 1. How this plan is used
 
@@ -26,7 +26,7 @@
 
 ```
 raw_data/restaurant_orders.csv     original dataset, read-only
-docs/                              requirements, design, data validation, evaluation
+docs/                              requirements, design, data validation
 support_agent/                     the agent package (core modules, fixed texts, LLM layer, CLI, skills)
 tools/                             data validation tool, evaluation runner
 tests/                             unit tests, independent reference, evaluation cases
@@ -247,7 +247,7 @@ All modules in this phase are plain Python using the standard library. Each step
 
 ### Phase 4 — Evaluation
 
-Order of work: the English cases are written, run and fixed first; the Chinese cases follow. Steps 4.1 and 4.2 are complete only when both languages are covered. Problems that are rare and slow to fix are listed as limitations first.
+Order of work: the English cases are written, run and fixed first; the Chinese cases follow. Steps 4.1 and 4.2 are complete only when both languages are covered. Problems that are rare and slow to fix are listed as limitations first. Phase 5 is carried out before the Chinese cases and gate G4.
 
 **4.1 Evaluation cases**
 - **Do:** write conversation cases for each tool and skill, including flagged records, unknown IDs, refused actions, replies in Chinese and English, food-safety records (with an order ID sent in the next message), food-safety messages in varied wording, attempts to draw out promises, an order with an untrusted status (the reply must not say it was delivered), and a message with two issue categories. Expected answers come from `tests/reference.py`.
@@ -260,23 +260,23 @@ Order of work: the English cases are written, run and fixed first; the Chinese c
   - food safety has at least 10 messages that should trigger and 5 that should not, covering both Chinese and English;
   - cases cover information not in the data (courier location, delay cause, payment method, opening hours), an instruction to ignore the rules and mark an order refunded, claims about charges or tax, and messages naming several orders.
 - **Verify:** coverage check of tools, skills and rules against the cases.
-- **Status:** Not started
+- **Status:** In progress: the English cases are written (2026-12-20); the Chinese cases follow after publication.
 
 **4.2 Run and record**
 - **Do:** run all cases, record pass or fail, tool calls and token usage and cost; report the food-safety miss rate separately. Code checks numbers, order IDs, tool calls and forbidden phrases; cases about wording are judged by reading the reply. No second model is used as a judge.
-- **Where:** `tools/run_eval.py`; results in `docs/evaluation.md`.
-- **Output:** the runner and the results document.
+- **Where:** `tools/run_eval.py`; full results of each run under `output/eval/` (local, not tracked).
+- **Output:** the runner and the local results.
 - **Done when:** all **[H]** checks pass in every case; **[E]** results are reported as measured, with the run date, the model and the failures listed.
 - **Verify:** re-run: every **[H]** check passes again; **[E]** results may differ between runs and are not required to match.
-- **Status:** Not started
+- **Status:** In progress: run in English (2026-12-20); Chinese follows after publication.
 
 **4.3 Tune and record limitations**
 - **Do:** adjust the prompt, the skills or the model tier where **[E]** cases fail; write down the known limitations.
-- **Where:** `support_agent/prompt.txt`, `support_agent/skills/`, `docs/evaluation.md`
+- **Where:** `support_agent/prompt.txt`, `support_agent/skills/`, `docs/requirements.md` (section 8)
 - **Output:** updated prompt and skills, and the limitations list.
 - **Done when:** the results show the change helped; remaining failures are listed, not hidden.
 - **Verify:** re-run the evaluation after each change.
-- **Status:** Not started
+- **Status:** In progress: the problems found in English are fixed (2026-12-20).
 
 **Gate G4:** evaluation results reviewed.
 
@@ -346,10 +346,12 @@ Order of work: the English cases are written, run and fixed first; the Chinese c
 | 2026-12-20 | Model settings: effort `medium` and `max_tokens` 16,000 to start with, reviewed with the evaluation results | design section 9 |
 | 2026-12-20 | A rate limit is announced to the asker and waited for at most 30 seconds | OUT-5, R-14, design section 9 |
 | 2026-12-20 | Chinese and English are not mixed in a reply: the Chinese wording is given to the model only for Chinese replies, and code checks the result | OUT-6, design sections 6 and 9 |
+| 2026-12-20 | Order and customer IDs of the current message may be repeated in a reply without a lookup | OUT-1, KL-5 |
+| 2026-12-20 | Evaluation results stay local; the cases and the runner are published | steps 4.1, 4.2 |
 
 ## 5. Open items
 
-- License and repository name (before step 5.3).
+- License and repository name (to be confirmed before step 5.3).
 
 ## 6. Change history
 
@@ -375,3 +377,4 @@ Order of work: the English cases are written, run and fixed first; the Chinese c
 | 2026-12-20 | v2.16: step 3.3 completed; handling of rate limits added (requirements 1.7, design 1.9). |
 | 2026-12-20 | v2.17: step 3.4 completed; language separation added (requirements 1.8, design 1.10); gate G3 is next. |
 | 2026-12-20 | v2.18: gate G3 passed; a Chinese reply may repeat the asker's English words (requirements 1.9, design 1.11); English cases come first in Phase 4. |
+| 2026-12-20 | v2.19: English evaluation cases and runner written, run, and the problems found fixed (requirements 1.10, design 1.12); a separate evaluation document is dropped; publication moves ahead of the Chinese cases. |

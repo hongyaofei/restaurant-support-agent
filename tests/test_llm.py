@@ -164,7 +164,7 @@ class ToolsTest(unittest.TestCase):
             "filter_orders": ({"field": "status", "value": "Pending"}, ""),
             "get_statistics": ({"metric": "order_count"}, ""),
             "list_data_issues": ({}, ""),
-            "report_issue": ({"categories": ["refund_or_billing", "other"]}, ""),
+            "get_next_step": ({"categories": ["refund_or_billing", "other"]}, ""),
             "report_food_safety": ({}, "I feel sick"),
         }
         self.assertEqual(set(calls), {tool["name"] for tool in tools.SCHEMAS})
@@ -174,7 +174,7 @@ class ToolsTest(unittest.TestCase):
                          len(reference.matching("order_status", "Pending")))
         self.assertEqual(views["get_statistics"], {"metric": "order_count", "group_by": "none"})
         self.assertEqual(views["list_data_issues"], {"flagged_records": 6, "merged_orders": 1})
-        self.assertEqual(views["report_issue"], {"next_step_added": True})
+        self.assertEqual(views["get_next_step"], {"next_step_added": True})
         self.assertEqual(views["report_food_safety"], {"recorded": True})
 
     def test_wrong_calls_return_an_error(self):
@@ -189,10 +189,10 @@ class ToolsTest(unittest.TestCase):
             ("filter_orders", {"field": "date", "value": "last week"}),
             ("get_statistics", {"metric": "average"}),
             ("get_statistics", {"metric": "order_count", "group_by": "status"}),
-            ("report_issue", {"categories": "other"}),
-            ("report_issue", {"categories": []}),
-            ("report_issue", {"categories": [["other"]]}),
-            ("report_issue", {"categories": ["food_safety"]}),
+            ("get_next_step", {"categories": "other"}),
+            ("get_next_step", {"categories": []}),
+            ("get_next_step", {"categories": [["other"]]}),
+            ("get_next_step", {"categories": ["food_safety"]}),
         ):
             with self.subTest(name=name, args=args):
                 result = self.run_tool(name, args, "T10020")

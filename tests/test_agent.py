@@ -130,8 +130,8 @@ class AgentTest(unittest.TestCase):
 
     def test_next_steps_once_in_table_order(self):
         reply = self.ask("cold food and I want a refund",
-                         use("report_issue", categories=["food_quality"]),
-                         use("report_issue", categories=["refund_or_billing", "food_quality"]),
+                         use("get_next_step", categories=["food_quality"]),
+                         use("get_next_step", categories=["refund_or_billing", "food_quality"]),
                          say("You reported two problems."))
         steps = [texts.NEXT_STEPS[name]["en"] for name in ("refund_or_billing", "food_quality")]
         self.assertEqual(reply, "You reported two problems.\n\n" + "\n".join(steps))
@@ -181,7 +181,7 @@ class AgentTest(unittest.TestCase):
 
     def test_two_ids_drop_tool_notes_but_keep_next_steps(self):
         reply = self.ask("T10001 和 T10002 我要退款", use("list_data_issues"),
-                         use("report_issue", categories=["refund_or_billing"]), say("好的。"))
+                         use("get_next_step", categories=["refund_or_billing"]), say("好的。"))
         self.assertEqual(reply, f"{texts.reply('one_order_only', 'zh')}\n\n"
                                 f"{texts.NEXT_STEPS['refund_or_billing']['zh']}")
 
@@ -193,6 +193,7 @@ class AgentTest(unittest.TestCase):
         self.assertTrue(reply.startswith(texts.reply("no_reliable_answer", "zh")))
         self.assertIn("数据说明：", reply)
         self.assertIn("999.99", self.requests[-1][-1]["content"])
+        self.assertIn("even if the asker gave them", self.requests[-1][-1]["content"])
         self.assertNotIn("888.88", reply)
 
     def test_mixed_language_is_rewritten_then_r2(self):
@@ -215,6 +216,12 @@ class AgentTest(unittest.TestCase):
         self.assertEqual(self.ask("my burger was cold", say("Your 汉堡 was cold."),
                                   say("You reported a cold burger.")),
                          "You reported a cold burger.")
+
+    def test_id_of_the_message_may_be_repeated_without_a_lookup(self):
+        body = "I cannot cancel T10079."
+        self.assertEqual(self.ask("Cancel T10079", say(body)), body)
+        self.assertEqual(self.ask("Cancel my order", say(body), say("I cannot cancel orders.")),
+                         "I cannot cancel orders.")
 
     def test_rewrite_that_passes_is_sent(self):
         reply = self.ask("status of T101?", use("lookup_order", id="T101"),
@@ -278,7 +285,7 @@ class AgentTest(unittest.TestCase):
 
     def test_no_next_step_with_food_safety(self):
         reply = self.ask("the soup in T101 was cold and I vomited",
-                         use("report_issue", categories=["food_quality"]),
+                         use("get_next_step", categories=["food_quality"]),
                          use("report_food_safety"), say("You reported a problem."))
         self.assertNotIn(texts.NEXT_STEPS["food_quality"]["en"], reply)
         self.assertEqual(len(self.records()), 1)

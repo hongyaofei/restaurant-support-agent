@@ -9,7 +9,7 @@ a problem.
    - not_received_or_late: did not arrive, or arrived later than expected
    - food_quality: cold, poor taste and similar, with no health risk
    - other: any other problem with an order
-2. Call report_issue once with all of them. If there is a health risk, use the food-safety
+2. Call get_next_step once with all of them. If there is a health risk, use the food-safety
    skill instead.
 3. If the message has an order ID, look it up and give the facts that bear on the problem.
    If not, ask for the order ID. Leave out the order total and the item count unless the

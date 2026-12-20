@@ -1,6 +1,6 @@
 # Requirements: Restaurant Customer Support Agent
 
-**Version:** 1.9 (approved) · **Date:** 2026-12-20
+**Version:** 1.10 (approved) · **Date:** 2026-12-20
 
 This document states **what the agent must and must not do**. It is the single source for rules and fixed reply texts. How they are implemented belongs in the design document, the order of work in `plan.md`, and the trust decisions on the data in `docs/data_validation_decisions.md`.
 
@@ -201,7 +201,7 @@ A **[H]** rule that depends on the model recognising something (an issue categor
 
 | ID | Rule | Tag |
 |---|---|---|
-| OUT-1 | Every number written in Arabic digits and every order ID in the model's reply must exist in the tool results that produced it (including the ID that was looked up). Numbers that appear only in the asker's message do not count | H |
+| OUT-1 | Every number written in Arabic digits and every order ID in the model's reply must exist in the tool results that produced it (including the ID that was looked up). Order and customer IDs of the current message may also be repeated. Numbers that appear only in the asker's message do not count | H |
 | OUT-2 | If the check fails, the model rewrites once; if it fails again, reply R-2 is sent. Content added by code is still attached | H |
 | OUT-3 | Model calls have a timeout. On a timeout, API error, refusal or truncated reply, reply R-3 is sent; an answer is never invented. Content added by code is still attached, except where R-4 applies (OUT-4) | H |
 | OUT-4 | If the model is unavailable and the keyword match fired, the record is written as in FS-5 and reply R-4 is sent; no order ID is asked for | H |
@@ -291,7 +291,7 @@ In R-12 and R-13, `{metric}` is 订单数 / Order count, 各状态订单数 / Or
 - **KL-2** The asker's words are written to local logs and sent to the language-model provider, and card numbers are not masked. **Do not enter payment details.**
 - **KL-3** Threats to personal safety are not recognised.
 - **KL-4** Food-safety detection can miss wording outside the keyword list, especially in other languages or if the model fails.
-- **KL-5** The output check confirms that a number or ID exists in the data, not that it is attached to the right field or order, and it does not check wording such as "delivered". Dates and times are checked number by number, so a wrong date made of numbers found elsewhere in the results also passes, and so does a quantity that equals part of a date ("12 minutes" when the month is 12). Amounts written with `$` or a decimal point are compared only with amounts.
+- **KL-5** The output check confirms that a number or ID exists in the data, not that it is attached to the right field or order, and it does not check wording such as "delivered". Dates and times are checked number by number, so a wrong date made of numbers found elsewhere in the results also passes, and so does a quantity that equals part of a date ("12 minutes" when the month is 12). Amounts written with `$` or a decimal point are compared only with amounts. An order ID taken from the current message passes even if the order was not looked up.
 - **KL-6** Each food-safety message creates its own record, so one problem may be recorded more than once. A record lacks the order ID if the reply to R-8 contains anything besides an ID, or is a customer ID without exactly one order.
 - **KL-7** The log does not show which skill the model relied on.
 - **KL-8** The data ends at the snapshot time; later changes are not reflected.
@@ -333,3 +333,4 @@ Not part of this version.
 | 1.7 | 2026-12-20 | Rate limits: the wait is announced and limited to 30 seconds (OUT-5, R-14) |
 | 1.8 | 2026-12-20 | Chinese and English are not mixed in a reply (OUT-6, KL-11) |
 | 1.9 | 2026-12-20 | OUT-6: a Chinese reply may repeat English words of the asker's current message |
+| 1.10 | 2026-12-20 | OUT-1: order and customer IDs of the current message may be repeated (KL-5) |

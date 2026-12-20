@@ -1,6 +1,6 @@
 # Design: Restaurant Customer Support Agent
 
-**Version:** 1.11 (approved) · **Date:** 2026-12-20
+**Version:** 1.12 (approved) · **Date:** 2026-12-20
 
 This document states **how** the agent is built. What it must and must not do is defined in `docs/requirements.md` and referred to here by rule ID. Data trust decisions are in `docs/data_validation_decisions.md`; the order of work is in `plan.md`.
 
@@ -24,7 +24,7 @@ The only third-party dependency is the model provider's SDK (Anthropic). Everyth
 | `support_agent/filters.py` | One-condition retrieval | `filter_orders(dataset, field, value) -> ToolResult` | FR-2, FLT |
 | `support_agent/stats.py` | Counts and sums | `statistics(dataset, metric, group_by) -> ToolResult` | FR-3, STA |
 | `support_agent/quality.py` | Data-quality listing | `list_issues(dataset) -> ToolResult` | FR-4, DAT-10 |
-| `support_agent/guard.py` | Output check; decide whether the amount note applies | `check(reply, views) -> list of unsupported values`, `mixed_language(reply, lang, allowed) -> list of words`, `needs_amount_note(reply, totals)` | OUT-1, OUT-6, ORD-7, SAF-1 |
+| `support_agent/guard.py` | Output check; decide whether the amount note applies | `check(reply, views, message) -> list of unsupported values`, `mixed_language(reply, lang, allowed) -> list of words`, `needs_amount_note(reply, totals)` | OUT-1, OUT-6, ORD-7, SAF-1 |
 | `support_agent/escalation.py` | Keyword match; append-only food-safety log | `keyword_match(text)`, `record(...) -> case, needs_id`, `supplement(dataset, case, message, ...)` | FR-5, FS |
 | `support_agent/advice.py` | Next step for each issue category | `next_steps(categories) -> ToolResult` | FR-6, ISS-2, ISS-3 |
 | `support_agent/texts.py` | Detect the language; every fixed text and note in Chinese and English | `language(message, previous)`, `render(note, lang)`, `reply(name, lang, ...)` | ANS-2, ANS-4, ANS-5 |
@@ -34,7 +34,7 @@ The only third-party dependency is the model provider's SDK (Anthropic). Everyth
 | `support_agent/agent.py` | One turn of the conversation; session state; load prompt and skills | `Agent.handle(message) -> reply` | FR-8, FS-11 |
 | `support_agent/__main__.py` | Command-line loop | `python -m support_agent` | FS-12 |
 | `tools/validate_data.py` | Offline validation report | writes `docs/data_validation_report.md` | FR-9 |
-| `tools/run_eval.py` | Run evaluation cases | writes `docs/evaluation.md` | plan steps 4.1, 4.2 |
+| `tools/run_eval.py` | Run evaluation cases | writes the results to `output/eval/` | plan steps 4.1, 4.2 |
 
 Dependencies point one way: `agent` uses `tools`, `guard`, `texts`, `llm`, `trace`, `escalation` and the ID functions of `lookup`; `tools` uses `lookup`, `filters`, `stats`, `quality`, `advice` and `escalation`; all data modules use `data`, and `escalation` writes through `trace`. Data modules never build sentences.
 
@@ -92,7 +92,7 @@ All tools are read-only except `report_food_safety`, which only appends to its l
 | `filter_orders` | `filters.py` | `field`: status, channel, restaurant, city, label or date; `value` | `field`, `value`, `count`. **No ID list.** | Condition, ID list, exclusions, records without ID, merge, label meaning, date coverage, data notes of flagged orders | Unknown value: allowed values returned. Bad date: format returned |
 | `get_statistics` | `stats.py` | `metric`: order_count, status_counts, total_sum or refund_sum; `group_by`: none, restaurant, channel or city | `metric`, `group_by`. **No values.** | Values (R-12, R-13), exclusions, merge, records without ID; cancelled portion for `total_sum` (STA-6) | Unknown metric or group: allowed values returned |
 | `list_data_issues` | `quality.py` | none | Number of flagged records and of merges | The full listing (DAT-10) | — |
-| `report_issue` | `advice.py` | `categories`: refund_or_billing, missing_or_wrong_item, not_received_or_late, food_quality, other | `{"next_step_added": true}` | Next-step sentences (R-7) | Unknown category: allowed values returned |
+| `get_next_step` | `advice.py` | `categories`: refund_or_billing, missing_or_wrong_item, not_received_or_late, food_quality, other | `{"next_step_added": true}` | Next-step sentences (R-7) | Unknown category: allowed values returned |
 | `report_food_safety` | `escalation.py` | none | `{"recorded": true}`, **no case number** | None: the case number is kept in the turn, and `agent` appends R-6, and R-8 if needed | If the log cannot be written, the turn fails with R-3 and the error is logged |
 
 `filter_orders` ignores case and surrounding spaces in `value`; otherwise the match is exact. Order IDs are listed in the order of the source file.
@@ -116,14 +116,14 @@ All tools are read-only except `report_food_safety`, which only appends to its l
 
 ## 6. Output check
 
-1. Take order, customer and restaurant IDs (`T`, `C` or `R` followed by digits) out of the model's text. Each must appear in a model view of this turn.
+1. Take order, customer and restaurant IDs (`T`, `C` or `R` followed by digits) out of the model's text. Each must appear in a model view of this turn; order and customer IDs may also come from the current message.
 2. Take every remaining digit string, remove thousands separators and compare it as a number with those found in the model views. `1,234.50` matches `1234.5`, and `19.90` matches `19.9`.
 3. An amount, meaning a number written with `$` or a decimal point, is compared only with the amounts in the model views, which are the only values written with decimals there. `$29.00` is therefore not supported by a difference of 29 minutes, nor `12.00` by the month in `2026-12-02`.
 4. Dates and times are not parsed: their parts are compared as separate numbers.
 
 5. Language (OUT-6): an English reply must have no Chinese characters. In a Chinese reply, every English word of two or more letters must occur in the values or column names of the order records, or in the current message.
 
-With no tool call there are no model views, so any number or ID in the reply is unsupported. The system prompt asks for no numbered lists, so that list markers are not taken for data. Text appended by code is not checked. Limits: KL-5, KL-10 and KL-11.
+With no tool call there are no model views, so any number in the reply is unsupported, and any ID that is not in the message. The system prompt asks for no numbered lists, so that list markers are not taken for data. Text appended by code is not checked. Limits: KL-5, KL-10 and KL-11.
 
 ## 7. Session state
 
@@ -247,7 +247,7 @@ The model's decisions are **[E]**: they are measured by evaluation, not guarante
 | FS-11 | `agent` | `test_agent.test_session_holds_only_listed_state` |
 | FS-12 | `__main__` | `test_agent.test_exit_commands_eof_and_interrupt` |
 | SAF-1 | `tools`, `data` | `test_guard.test_no_write_path_and_checksum_unchanged` |
-| OUT-1 | `guard` | `test_guard.test_invented_values_rejected` |
+| OUT-1 | `guard` | `test_guard.test_invented_values_rejected`, `test_guard.test_ids_of_the_message_may_be_repeated` |
 | OUT-2 | `agent` | `test_agent.test_rewrite_once_then_r2` |
 | OUT-3 | `llm`, `agent` | `test_llm.test_failures_reported_as_model_failure`, `test_agent.test_model_failure_gets_r3_and_keeps_code_content` |
 | OUT-4 | `agent` | `test_agent.test_model_down_with_keyword_gets_r4` |

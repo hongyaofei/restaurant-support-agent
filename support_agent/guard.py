@@ -5,6 +5,7 @@ import re
 from decimal import Decimal
 
 from support_agent.data import Dataset
+from support_agent.lookup import extract_ids
 
 # Order, customer and restaurant IDs.
 ID = re.compile(r"(?<![A-Za-z0-9])[TCR][0-9]+(?![A-Za-z0-9])", re.IGNORECASE)
@@ -15,10 +16,12 @@ CHINESE = re.compile(r"[\u4e00-\u9fff]+")
 ENGLISH = re.compile(r"[A-Za-z_]{2,}")
 
 
-def check(reply: str, views: list[dict]) -> list[str]:
-    """Return the IDs and numbers in the reply that no tool result contains."""
+def check(reply: str, views: list[dict], message: str = "") -> list[str]:
+    """Return the IDs and numbers in the reply that no tool result contains.
+    Order and customer IDs of the asker's message may be repeated; its numbers may not."""
     results = json.dumps(views, ensure_ascii=False)
-    known_ids = set(find_ids(results))
+    order_ids, customer_ids = extract_ids(message)
+    known_ids = {*find_ids(results), *order_ids, *customer_ids}
     known = find_numbers(results)
     values = {value for _, value, _ in known}
     amounts = {value for _, value, is_amount in known if is_amount}

@@ -10,8 +10,8 @@ data validation tool, order lookup, filtered retrieval, statistics, the
 data-quality listing, the output check, food-safety records, next-step advice,
 the trace log, the language-model call, its tool definitions and the
 conversation loop, the system prompt and the skills are done. The agent runs from
-the command line. Its answers have been tried in short sessions only; a
-systematic evaluation is the next phase.
+the command line. Evaluation cases exist for English; replies in Chinese have
+only been tried in short sessions so far.
 
 ## Running the agent
 
@@ -36,6 +36,7 @@ python3.13 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m unittest               # run the tests
 .venv/bin/python -m tools.validate_data    # regenerate the validation report
+.venv/bin/python -m tools.run_eval         # run the evaluation cases (needs the API key, costs a little)
 ```
 
 ## Code layout
@@ -56,7 +57,8 @@ python3.13 -m venv .venv
     `texts.py` (fixed sentences in Chinese and English), `guard.py` (checks the
     numbers, IDs and language of a reply), `trace.py` (local log of every run)
 - `tests/`: automated tests; `reference.py` computes the expected answers
-  separately from the agent
+  separately from the agent, and `eval_cases.json` holds the conversations for
+  the evaluation with the real model
 - `tools/`: scripts run by a developer, not by the agent
 
 The full list of tools is in the [design](docs/design.md).
