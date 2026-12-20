@@ -1,6 +1,6 @@
 # Development Plan: Restaurant Customer Support Agent
 
-**Version:** 2.15 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
+**Version:** 2.16 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
 
 ## 1. How this plan is used
 
@@ -228,12 +228,12 @@ All modules in this phase are plain Python using the standard library. Each step
 - **Status:** Done (2026-12-20): in the live smoke test the model asked for the right tool with the right order ID.
 
 **3.3 Agent loop and command-line interface**
-- **Do:** the loop and command line: read input, run the food-safety keyword match, call the model, run tools, apply the output check, append the texts added by code, write trace events. Rules: ANS-2, ANS-4, ANS-5, ANS-6, FLT-2, FLT-12, STA-8, LKP-4, LKP-6 (reply R-1), LKP-8, FS-3, FS-4, FS-7, FS-8, FS-11, FS-12, OUT-2, OUT-3, OUT-4; replies R-2, R-3, R-4, R-6, R-8, R-9.
+- **Do:** the loop and command line: read input, run the food-safety keyword match, call the model, run tools, apply the output check, append the texts added by code, write trace events. Rules: ANS-2, ANS-4, ANS-5, ANS-6, FLT-2, FLT-12, STA-8, LKP-4, LKP-6 (reply R-1), LKP-8, FS-3, FS-4, FS-7, FS-8, FS-11, FS-12, OUT-2 to OUT-5; replies R-2, R-3, R-4, R-6, R-8, R-9, R-14.
 - **Where:** `support_agent/agent.py`, `support_agent/__main__.py`, `tests/test_agent.py`
 - **Output:** a runnable `python -m support_agent`.
 - **Done when:** a scripted session with the stub passes, including a flagged order whose reply carries the data note and a failed output check that is rewritten once and then replaced by the fixed reply. Tests also cover a bare order ID sent after a question, a discarded ID, a message naming two orders, such a message flagged for food safety by the model only, a bare ID keeping the previous language, an order ID or customer ID completing a food-safety record without a model call, and ID lists, filter conditions and statistics values appended by code. Food-safety turns are covered too: a keyword match creates the record without any model signal; no next-step sentence is appended; R-8 is appended only when the record has neither an order ID nor a customer ID with one order; the ID in a next message that is only an order ID, or only a customer ID with one order or with several, is added to the record; a next message with no ID, or one asking about another order, adds nothing. Model failures are covered too: the fixed reply keeps the content added by code, and a keyword match still creates the record and gets its own reply. The trace holds the full tool results. The live session is run in step 3.4, once the prompt and skills exist.
 - **Verify:** tests.
-- **Status:** Not started
+- **Status:** Done (2026-12-20)
 
 **3.4 Skills and system prompt**
 - **Do:** write two skills, `food-safety` and `issue-handling`, and the system prompt, covering the **[E]** rules: ANS-1, ANS-3, ANS-7 to ANS-10, DAT-5, DAT-6, DAT-11, DAT-12, LKP-2, LKP-7, FLT-9 to FLT-11, FLT-13, STA-5, STA-7, ORD-1, ORD-3, ORD-5, ORD-6, ORD-8, ORD-10 to ORD-13, ISS-1, ISS-4, FS-1, FS-10, SAF-2 to SAF-6. The agent reads both skills at startup into the system prompt (FR-8). Skills do not repeat limits enforced in code or the next-step sentences. The prompt also asks for no numbered lists (design section 6).
@@ -342,6 +342,7 @@ All modules in this phase are plain Python using the standard library. Each step
 | 2026-12-19 | Model call: 30-second timeout, one retry, at most five tool rounds per turn; tests use `unittest` | design sections 5, 9, 10 |
 | 2026-12-20 | `requirements.txt` pins the SDK and all of its dependencies, so that a reinstall gives the tested versions | step 3.1 |
 | 2026-12-20 | Model settings: effort `medium` and `max_tokens` 16,000 to start with, reviewed with the evaluation results | design section 9 |
+| 2026-12-20 | A rate limit is announced to the asker and waited for at most 30 seconds | OUT-5, R-14, design section 9 |
 
 ## 5. Open items
 
@@ -368,3 +369,4 @@ All modules in this phase are plain Python using the standard library. Each step
 | 2026-12-20 | v2.13: gate G2 passed. |
 | 2026-12-20 | v2.14: step 3.1 completed. |
 | 2026-12-20 | v2.15: step 3.2 completed; model settings added to the design (1.8), and the food-safety lines are appended by `agent.py` instead of being returned by the tool. |
+| 2026-12-20 | v2.16: step 3.3 completed; handling of rate limits added (requirements 1.7, design 1.9). |

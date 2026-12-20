@@ -8,8 +8,22 @@ or cancel an order.
 **Status:** in development. Data loading, the field-level trust checks, the
 data validation tool, order lookup, filtered retrieval, statistics, the
 data-quality listing, the output check, food-safety records, next-step advice,
-the trace log, the language-model call and its tool definitions are done. The
-conversation loop is not written yet, so the agent itself cannot be run.
+the trace log, the language-model call, its tool definitions and the
+conversation loop are done. The agent runs from the command line, but still with
+a placeholder prompt: the system prompt and the skills are the next step.
+
+## Running the agent
+
+After the setup below, set the API key in the terminal and start the agent. The
+key is read from the environment only; do not write it into a file.
+
+```
+read -rs ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY    # paste the key, then Enter
+.venv/bin/python -m support_agent
+```
+
+Type `exit`, `quit` or `退出` to leave. Questions are sent to the model provider
+and kept in local logs under `output/`, so **do not enter payment details**.
 
 ## Development
 
@@ -31,6 +45,8 @@ python3.13 -m venv .venv
     totals), `quality.py` (records that cannot be fully relied on),
     `escalation.py` (food-safety records, written to a local log), `advice.py`
     (the next step for a customer issue)
+  - Conversation: `__main__.py` (command line), `agent.py` (one turn, from the
+    message to the complete reply)
   - Language model: `llm.py` (the model call), `tools.py` (describes the tools
     to the model, checks its requests and runs them)
   - Shared code: `data.py` (loads the data and marks unreliable fields),

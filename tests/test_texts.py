@@ -28,10 +28,12 @@ class TextsTest(unittest.TestCase):
 
     def test_wording_is_the_one_in_the_requirements(self):
         document = REQUIREMENTS.read_text(encoding="utf-8")
-        for group in (texts.FLAG_TEXTS, texts.NOTE_TEXTS, texts.NEXT_STEPS):
+        for group in (texts.FLAG_TEXTS, texts.NOTE_TEXTS, texts.NEXT_STEPS, texts.REPLIES):
             for name, versions in group.items():
                 with self.subTest(name=name):
                     self.assertIn(f"| {versions['zh']} | {versions['en']} |", document)
+        heading = texts.NOTES_HEADING
+        self.assertIn(f'{heading["zh"]} / "{heading["en"]}"', document)
 
     def test_field_names_are_the_ones_in_the_requirements(self):
         document = REQUIREMENTS.read_text(encoding="utf-8")

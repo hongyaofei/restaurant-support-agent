@@ -1,6 +1,6 @@
 # Requirements: Restaurant Customer Support Agent
 
-**Version:** 1.6 (approved) · **Date:** 2026-12-20
+**Version:** 1.7 (approved) · **Date:** 2026-12-20
 
 This document states **what the agent must and must not do**. It is the single source for rules and fixed reply texts. How they are implemented belongs in the design document, the order of work in `plan.md`, and the trust decisions on the data in `docs/data_validation_decisions.md`.
 
@@ -205,6 +205,7 @@ A **[H]** rule that depends on the model recognising something (an issue categor
 | OUT-2 | If the check fails, the model rewrites once; if it fails again, reply R-2 is sent. Content added by code is still attached | H |
 | OUT-3 | Model calls have a timeout. On a timeout, API error, refusal or truncated reply, reply R-3 is sent; an answer is never invented. Content added by code is still attached, except where R-4 applies (OUT-4) | H |
 | OUT-4 | If the model is unavailable and the keyword match fired, the record is written as in FS-5 and reply R-4 is sent; no order ID is asked for | H |
+| OUT-5 | If the provider limits the request rate, the agent shows reply R-14 at once with the wait asked for (1 second if none is given), waits and tries once more. A wait of more than 30 seconds is announced but not waited for. If there is still no answer, it is a model failure (OUT-3, OUT-4) | H |
 
 ### 5.11 LOG: trace log
 
@@ -230,6 +231,7 @@ A **[H]** rule that depends on the model recognising something (an issue categor
 | R-11 | Count and order IDs of a filter result | 共 {count} 条：{ids} | Matching orders ({count}): {ids} |
 | R-12 | Global statistics value | {metric}：{value} | {metric}: {value} |
 | R-13 | Heading of grouped statistics, followed by one R-12 line per group, with the group name in place of `{metric}` | {metric}（按{group}）： | {metric} by {group}: |
+| R-14 | The provider limits the request rate (OUT-5) | 当前请求过多，需要等待约 {seconds} 秒。 | Too many requests right now. A wait of about {seconds} seconds is needed. |
 
 In R-10, `{field}` is 状态 / status, 渠道 / channel, 门店 / restaurant, 城市 / city, `support_issue` 标签 / `support_issue` label, or 下单日期 / order date; `{value}` is as recorded, a date as YYYY-MM-DD. In R-11, IDs are separated by "、" in Chinese and ", " in English; with no ID to list, the colon and the list are left out.
 
@@ -326,3 +328,4 @@ Not part of this version.
 | 1.4 | 2026-12-19 | Consistency audit: FLT-10 and STA-7 aligned with the content appended by code; data-quality listing and flag reasons added to the wording still to be fixed; FS-11 covers either kind of ID; a truncated reply counts as a model failure (OUT-3); R-8 use and AS-7 aligned; "later" added to the English R-2 to match the Chinese |
 | 1.5 | 2026-12-19 | Wording of the data notes and the data-quality listing added (N-1 to N-14) |
 | 1.6 | 2026-12-20 | KL-5: an amount is compared only with amounts |
+| 1.7 | 2026-12-20 | Rate limits: the wait is announced and limited to 30 seconds (OUT-5, R-14) |

@@ -129,6 +129,51 @@ NEXT_STEPS = {
     },
 }
 
+# Replies and lines sent by agent.py.
+REPLIES = {
+    "one_order_only": {  # R-1
+        "zh": "一次只能查询一个订单，请每次发送一个订单号。",
+        "en": "Only one order can be checked at a time. "
+              "Please send one order number per message.",
+    },
+    "no_reliable_answer": {  # R-2
+        "zh": "这次没能给出可靠的回答，请换个问法或稍后再试。",
+        "en": "A reliable answer could not be produced this time. "
+              "Please rephrase or try again later.",
+    },
+    "not_processed": {  # R-3
+        "zh": "这次没能处理您的消息，请换个问法或稍后再试。",
+        "en": "Your message could not be processed this time. Please rephrase or try again later.",
+    },
+    "not_processed_but_recorded": {  # R-4
+        "zh": "暂时无法处理您的消息。已记录为个案 {case}（模拟记录，需要人工跟进）。"
+              "如有严重不适，请及时就医。",
+        "en": "Your message could not be processed right now. It has been recorded as case {case} "
+              "(a simulated record that needs human follow-up). "
+              "If you feel seriously unwell, please seek medical care.",
+    },
+    "food_safety_recorded": {  # R-6
+        "zh": "已记录为食品安全个案 {case}（模拟记录，需要人工跟进）。如有严重不适，请及时就医。",
+        "en": "This has been recorded as food-safety case {case} "
+              "(a simulated record that needs human follow-up). "
+              "If you feel seriously unwell, please seek medical care.",
+    },
+    "order_id_needed": {  # R-8
+        "zh": "请提供订单号，以便补充到该记录。",
+        "en": "Please send the order number so it can be added to the record.",
+    },
+    "id_added": {  # R-9
+        "zh": "信息已补充到个案 {case}。",
+        "en": "The information has been added to case {case}.",
+    },
+    "rate_limited": {  # R-14
+        "zh": "当前请求过多，需要等待约 {seconds} 秒。",
+        "en": "Too many requests right now. A wait of about {seconds} seconds is needed.",
+    },
+}
+
+NOTES_HEADING = {"zh": "数据说明：", "en": "Data notes:"}
+
 # Names of filter conditions (R-10) and of columns left out of a result (N-8).
 FIELD_NAMES = {
     "status": {"zh": "状态", "en": "status"},
@@ -166,6 +211,10 @@ def language(message: str, previous: str | None = None) -> str:
     if previous and BARE_ID.fullmatch(message):
         return previous
     return "en"
+
+
+def reply(name: str, lang: str, **params) -> str:
+    return REPLIES[name][lang].format(**params)
 
 
 def render(note: Note, lang: str) -> str:

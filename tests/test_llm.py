@@ -27,11 +27,14 @@ def reply(content, stop_reason="end_turn"):
 
 
 class ModelCallTest(unittest.TestCase):
-    def call(self, answer):
-        """Call the model with a stub that returns or raises `answer`."""
+    def call(self, *answers):
+        """Call the model with a stub that returns or raises each answer in turn,
+        and the last one from then on."""
         self.requests = []
+        self.notices = []
 
         def handler(request):
+            answer = answers[min(len(self.requests), len(answers) - 1)]
             self.requests.append(request)
             if isinstance(answer, Exception):
                 raise answer
@@ -41,8 +44,11 @@ class ModelCallTest(unittest.TestCase):
             transport=httpx2.MockTransport(handler)))
         with (patch.object(llm, "client", lambda: stub),
               patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test-key"}),
-              patch("anthropic._base_client.time.sleep")):  # no waiting before a retry
-            return llm.call("system text", [{"role": "user", "content": "hi"}], tools.SCHEMAS)
+              patch("time.sleep") as sleep):  # no waiting before a retry
+            result = llm.call("system text", [{"role": "user", "content": "hi"}], tools.SCHEMAS,
+                              on_wait=self.notices.append)
+        self.waits = [call.args[0] for call in sleep.call_args_list]
+        return result
 
     def test_text_reply(self):
         result = self.call(reply([THINKING, TEXT]))
@@ -88,6 +94,35 @@ class ModelCallTest(unittest.TestCase):
                 self.assertIsInstance(result, llm.ModelFailure)
                 self.assertEqual(result.type, name)
                 self.assertEqual(len(self.requests), attempts)
+
+    def test_rate_limit_wait_is_announced_and_capped(self):
+        error = {"type": "error", "error": {"type": "rate_limit_error", "message": "x"}}
+        for headers, notices, waits in (
+            ({}, [1], [1]),
+            ({"retry-after": "0"}, [1], [1]),
+            ({"retry-after": "4.2"}, [5], [5]),
+            ({"retry-after": "30"}, [30], [30]),
+            ({"retry-after": "31"}, [31], []),
+            ({"retry-after": "3600"}, [3600], []),
+            ({"retry-after": "Wed, 21 Oct 2026 07:28:00 GMT"}, [1], [1]),
+            ({"retry-after": "5", "x-should-retry": "false"}, [], []),
+        ):
+            with self.subTest(headers=headers):
+                limited = httpx2.Response(429, json=error, headers=headers)
+                result = self.call(limited, reply([TEXT]))
+                self.assertEqual((self.notices, self.waits), (notices, waits))
+                if waits:
+                    self.assertIsInstance(result, llm.ModelResponse)
+                else:
+                    self.assertEqual(result.type, "RateLimitError")
+                self.assertEqual(len(self.requests), len(waits) + 1)
+
+    def test_other_retries_are_short_and_silent(self):
+        for answer in (httpx2.ReadTimeout("slow"),
+                       httpx2.Response(529, json={}, headers={"retry-after": "600"})):
+            with self.subTest(answer=answer):
+                self.assertIsInstance(self.call(answer, reply([TEXT])), llm.ModelResponse)
+                self.assertEqual((self.notices, self.waits), ([], [1]))
 
     def test_truncated_tool_request_is_a_failure(self):
         self.assertIsInstance(self.call(reply([TOOL_USE], "max_tokens")), llm.ModelFailure)
