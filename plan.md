@@ -1,6 +1,6 @@
 # Development Plan: Restaurant Customer Support Agent
 
-**Version:** 2.19 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
+**Version:** 2.20 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
 
 ## 1. How this plan is used
 
@@ -32,7 +32,7 @@ tools/                             data validation tool, evaluation runner
 tests/                             unit tests, independent reference, evaluation cases
 output/                            runtime output: escalation log and trace (not tracked)
 .venv/                             local virtual environment (not tracked)
-plan.md · README.md · .gitignore · requirements.txt
+plan.md · README.md · LICENSE · .gitignore · requirements.txt
 ```
 
 ## 3. Phases and steps
@@ -263,10 +263,10 @@ Order of work: the English cases are written, run and fixed first; the Chinese c
 - **Status:** In progress: the English cases are written (2026-12-20); the Chinese cases follow after publication.
 
 **4.2 Run and record**
-- **Do:** run all cases, record pass or fail, tool calls and token usage and cost; report the food-safety miss rate separately. Code checks numbers, order IDs, tool calls and forbidden phrases; cases about wording are judged by reading the reply. No second model is used as a judge.
+- **Do:** run all cases, record pass or fail, tool calls and token usage and cost; record food-safety misses separately. Code checks numbers, order IDs, tool calls and forbidden phrases; cases about wording are judged by reading the reply. No second model is used as a judge.
 - **Where:** `tools/run_eval.py`; full results of each run under `output/eval/` (local, not tracked).
 - **Output:** the runner and the local results.
-- **Done when:** all **[H]** checks pass in every case; **[E]** results are reported as measured, with the run date, the model and the failures listed.
+- **Done when:** all **[H]** checks pass in every case; **[E]** failures are reviewed; the local results state the run date, the model and the failures.
 - **Verify:** re-run: every **[H]** check passes again; **[E]** results may differ between runs and are not required to match.
 - **Status:** In progress: run in English (2026-12-20); Chinese follows after publication.
 
@@ -288,7 +288,7 @@ Order of work: the English cases are written, run and fixed first; the Chinese c
 - **Output:** the README.
 - **Done when:** a new reader can set up and run the project from the README alone.
 - **Verify:** follow the README steps on a fresh clone.
-- **Status:** Not started
+- **Status:** Done (2026-12-20); the fresh-clone check is carried out with step 5.2.
 
 **5.2 Public-file audit**
 - **Do:** check everything that will be published.
@@ -378,3 +378,4 @@ Order of work: the English cases are written, run and fixed first; the Chinese c
 | 2026-12-20 | v2.17: step 3.4 completed; language separation added (requirements 1.8, design 1.10); gate G3 is next. |
 | 2026-12-20 | v2.18: gate G3 passed; a Chinese reply may repeat the asker's English words (requirements 1.9, design 1.11); English cases come first in Phase 4. |
 | 2026-12-20 | v2.19: English evaluation cases and runner written, run, and the problems found fixed (requirements 1.10, design 1.12); a separate evaluation document is dropped; publication moves ahead of the Chinese cases. |
+| 2026-12-20 | v2.20: step 5.1 completed, full README and license written; wording on evaluation results aligned with the decision to keep them local (step 4.2, requirements 1.11). |
