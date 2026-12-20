@@ -3,14 +3,13 @@
 The record is simulated: nothing is sent to anyone.
 """
 
-import json
 import re
 import uuid
-from datetime import datetime
 from pathlib import Path
 
 from support_agent.data import Dataset, Record
 from support_agent.lookup import extract_ids
+from support_agent.trace import append_line, now
 
 LOG_PATH = Path(__file__).resolve().parent.parent / "output" / "escalations.jsonl"
 
@@ -55,7 +54,7 @@ def record(dataset: Dataset, message: str, session: str, turn: int,
     """Write a new record. Returns the case number and whether an ID is still needed."""
     case = f"CASE-{uuid.uuid4().hex[:8]}"
     order_id, customer_id, data = identify(dataset, message)
-    append(path, {
+    append_line(path, {
         "type": "record", "case": case, "time": now(), "session": session, "turn": turn,
         "asker": {"message": message, "previous_message": previous_message,
                   "order_id": order_id, "customer_id": customer_id},
@@ -68,7 +67,7 @@ def supplement(dataset: Dataset, case: str, message: str, session: str, turn: in
                path: Path = LOG_PATH) -> None:
     """Add the ID in the message to an existing record, as a new line."""
     order_id, customer_id, data = identify(dataset, message)
-    append(path, {
+    append_line(path, {
         "type": "supplement", "case": case, "time": now(), "session": session, "turn": turn,
         "asker": {"message": message, "order_id": order_id, "customer_id": customer_id},
         "data": data,
@@ -94,13 +93,3 @@ def order_facts(found: Record) -> dict:
         "values": found.values,
         "flags": {field: flag.reason for field, flag in found.flags.items()},
     }
-
-
-def append(path: Path, entry: dict) -> None:
-    path.parent.mkdir(exist_ok=True)
-    with open(path, "a", encoding="utf-8") as file:
-        file.write(json.dumps(entry, ensure_ascii=False) + "\n")
-
-
-def now() -> str:
-    return datetime.now().astimezone().isoformat(timespec="seconds")

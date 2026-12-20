@@ -7,8 +7,9 @@ or cancel an order.
 
 **Status:** in development. Data loading, the field-level trust checks, the
 data validation tool, order lookup, filtered retrieval, statistics, the
-data-quality listing, the output check, food-safety records and next-step advice
-are done. The agent itself cannot be run yet.
+data-quality listing, the output check, food-safety records, next-step advice
+and the trace log are done. The language model is not connected yet, so the agent
+itself cannot be run.
 
 ## Development
 
@@ -31,7 +32,7 @@ python3.13 -m venv .venv
     (the next step for a customer issue)
   - Shared code: `data.py` (loads the data and marks unreliable fields),
     `texts.py` (fixed sentences in Chinese and English), `guard.py` (checks the
-    numbers and IDs in a reply)
+    numbers and IDs in a reply), `trace.py` (local log of every run)
 - `tests/`: automated tests; `reference.py` computes the expected answers
   separately from the agent
 - `tools/`: scripts run by a developer, not by the agent

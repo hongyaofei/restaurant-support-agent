@@ -13,7 +13,7 @@ from tests import reference
 
 PACKAGE = Path(data.__file__).parent
 RAW_SHA256 = "47f5ece3e1cfb1506ba6b571ec87994c63a7042a95c50a462d362bb451986ad8"
-LOG_MODULES = {"escalation.py", "trace.py"}  # the only ones that may append to a file
+LOG_MODULE = "trace.py"  # the only one that may append to a file
 
 
 class GuardTest(unittest.TestCase):
@@ -138,7 +138,7 @@ class GuardTest(unittest.TestCase):
         self.assertEqual(digest, RAW_SHA256)
 
     def check_node(self, filename, node):
-        """No file is opened for writing; only the log modules may append."""
+        """No file is opened for writing; only the log module may append."""
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             names = {alias.name for alias in node.names} | {getattr(node, "module", None)}
             self.assertFalse(names & {"shutil", "subprocess"})
@@ -152,7 +152,7 @@ class GuardTest(unittest.TestCase):
             modes = [k.value for k in node.keywords if k.arg == "mode"]
             modes += node.args[position:position + 1]
             mode = modes[0].value if modes else "r"
-            self.assertIn(mode, {"r", "a"} if filename in LOG_MODULES else {"r"})
+            self.assertIn(mode, {"r", "a"} if filename == LOG_MODULE else {"r"})
 
 
 if __name__ == "__main__":

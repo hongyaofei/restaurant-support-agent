@@ -1,6 +1,6 @@
 # Design: Restaurant Customer Support Agent
 
-**Version:** 1.6 (approved) · **Date:** 2026-12-20
+**Version:** 1.7 (approved) · **Date:** 2026-12-20
 
 This document states **how** the agent is built. What it must and must not do is defined in `docs/requirements.md` and referred to here by rule ID. Data trust decisions are in `docs/data_validation_decisions.md`; the order of work is in `plan.md`.
 
@@ -28,7 +28,7 @@ The only third-party dependency is the model provider's SDK (Anthropic). Everyth
 | `support_agent/escalation.py` | Keyword match; append-only food-safety log | `keyword_match(text)`, `record(...) -> case, needs_id`, `supplement(case, ...)` | FR-5, FS |
 | `support_agent/advice.py` | Next step for each issue category | `next_steps(categories) -> ToolResult` | FR-6, ISS-2, ISS-3 |
 | `support_agent/texts.py` | Detect the language; every fixed text and note in Chinese and English | `language(message, previous)`, `render(item, lang)` | ANS-2, ANS-4, ANS-5 |
-| `support_agent/trace.py` | Append trace events | `event(session, turn, kind, **data)` | FR-7, LOG |
+| `support_agent/trace.py` | Append trace events; the one function that writes to a log | `event(session, turn, kind, **data)` | FR-7, LOG |
 | `support_agent/llm.py` | The only function that calls the model | `call(system, messages, tools) -> ModelResponse` or `ModelFailure` | OUT-3 |
 | `support_agent/tools.py` | Tool schemas; validate arguments and dispatch | `SCHEMAS`, `run(name, args, turn) -> ToolResult` | FR-1 to FR-6, LKP-4 |
 | `support_agent/agent.py` | One turn of the conversation; session state; load prompt and skills | `Agent.handle(message) -> reply` | FR-8, FS-11 |
@@ -36,7 +36,7 @@ The only third-party dependency is the model provider's SDK (Anthropic). Everyth
 | `tools/validate_data.py` | Offline validation report | writes `docs/data_validation_report.md` | FR-9 |
 | `tools/run_eval.py` | Run evaluation cases | writes `docs/evaluation.md` | plan steps 4.1, 4.2 |
 
-Dependencies point one way: `agent` uses `tools`, `guard`, `texts`, `llm`, `trace`, `escalation` and the ID functions of `lookup`; `tools` uses `lookup`, `filters`, `stats`, `quality`, `advice` and `escalation`; all data modules use `data`. Data modules never build sentences.
+Dependencies point one way: `agent` uses `tools`, `guard`, `texts`, `llm`, `trace`, `escalation` and the ID functions of `lookup`; `tools` uses `lookup`, `filters`, `stats`, `quality`, `advice` and `escalation`; all data modules use `data`, and `escalation` writes through `trace`. Data modules never build sentences.
 
 ## 3. Data structures
 
