@@ -1,6 +1,6 @@
 # Development Plan: Restaurant Customer Support Agent
 
-**Version:** 2.21 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
+**Version:** 2.22 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
 
 ## 1. How this plan is used
 
@@ -288,7 +288,7 @@ Order of work: the English cases are written, run and fixed first; the Chinese c
 - **Output:** the README.
 - **Done when:** a new reader can set up and run the project from the README alone.
 - **Verify:** follow the README steps on a fresh clone.
-- **Status:** Done (2026-12-20); the fresh-clone check is carried out with step 5.3.
+- **Status:** Done (2026-12-20); the README steps were checked on a fresh clone in step 5.3.
 
 **5.2 Public-file audit**
 - **Do:** check everything that will be published.
@@ -309,7 +309,7 @@ Order of work: the English cases are written, run and fixed first; the Chinese c
 - **Output:** repository URL.
 - **Done when:** the unit tests pass in the fresh clone and the CLI starts.
 - **Verify:** show the test output from the clone.
-- **Status:** Not started
+- **Status:** Done (2026-12-20): https://github.com/hongyaofei/restaurant-support-agent
 
 ## 4. Decision log (confirmed technical decisions)
 
@@ -381,3 +381,4 @@ None.
 | 2026-12-20 | v2.19: English evaluation cases and runner written, run, and the problems found fixed (requirements 1.10, design 1.12); a separate evaluation document is dropped; publication moves ahead of the Chinese cases. |
 | 2026-12-20 | v2.20: step 5.1 completed, full README and license written; wording on evaluation results aligned with the decision to keep them local (step 4.2, requirements 1.11). |
 | 2026-12-20 | v2.21: step 5.2 completed; repository name and license confirmed. |
+| 2026-12-20 | v2.22: step 5.3 completed, repository published; the Chinese evaluation cases and gate G4 are next. |
