@@ -1,6 +1,6 @@
 # Requirements: Restaurant Customer Support Agent
 
-**Version:** 1.11 (approved) · **Date:** 2026-12-20
+**Version:** 1.13 (approved) · **Date:** 2026-12-20
 
 This document states **what the agent must and must not do**. It is the single source for rules and fixed reply texts. How they are implemented belongs in the design document, the order of work in `plan.md`, and the trust decisions on the data in `docs/data_validation_decisions.md`.
 
@@ -298,6 +298,8 @@ In R-12 and R-13, `{metric}` is 订单数 / Order count, 各状态订单数 / Or
 - **KL-9** The data checks cover only the kinds of anomaly found in this dataset. A new kind would be treated as trusted, without any warning: for example, two rows with one order ID but different content would count as two orders.
 - **KL-10** The output check covers only numbers written in Arabic digits. A quantity written in Chinese numerals or number words is not checked.
 - **KL-11** The language check (OUT-6) looks at single words. In a Chinese reply, English words that also occur in the order records, such as "Delivery", or in the asker's message pass wherever they are used. A correct answer that mixes languages twice is replaced by R-2.
+- **KL-12** Chinese is supported but has not been evaluated systematically: the evaluation cases are in English only. This includes the model's recognition of food-safety messages in Chinese that contain none of the listed keywords.
+- **KL-13** Some wording problems seen in the evaluation remain, because the model does not always follow the **[E]** rules: a reply occasionally mentions how the agent works internally, describes the label "None" as meaning there was no problem, or, for a refund or complaint, adds the order total or the absence of a refund without being asked.
 
 ## 9. Backlog
 
@@ -335,3 +337,5 @@ Not part of this version.
 | 1.9 | 2026-12-20 | OUT-6: a Chinese reply may repeat English words of the asker's current message |
 | 1.10 | 2026-12-20 | OUT-1: order and customer IDs of the current message may be repeated (KL-5) |
 | 1.11 | 2026-12-20 | How **[E]** rules and food-safety detection are evaluated is reworded (section 3, FS-2); no rule changes |
+| 1.12 | 2026-12-20 | KL-12 added: Chinese is not evaluated systematically; no rule changes |
+| 1.13 | 2026-12-20 | KL-13 added: wording problems that remain after the evaluation; no rule changes |
