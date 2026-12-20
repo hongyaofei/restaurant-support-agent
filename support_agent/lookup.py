@@ -1,11 +1,22 @@
-"""Look up one order by order ID or customer ID."""
+"""Find IDs in a message; look up one order by order ID or customer ID."""
 
+import re
 from datetime import datetime
 
 from support_agent.data import SNAPSHOT, Dataset, Record, ToolResult, record_notes
 
 UNFINISHED = ("Pending", "Preparing", "Out for Delivery")
 TIME_FIELDS = ("order_created_at", "estimated_delivery_at", "delivered_at")
+
+
+ID_TOKEN = re.compile(r"(?<![A-Za-z0-9])[TC][0-9]+(?![A-Za-z0-9])", re.IGNORECASE)
+
+
+def extract_ids(text: str) -> tuple[list[str], list[str]]:
+    """Order IDs and customer IDs in the text, each listed once. An ID need not
+    exist in the data, so that a wrong one can be answered with "not found"."""
+    found = list(dict.fromkeys(token.upper() for token in ID_TOKEN.findall(text)))
+    return [i for i in found if i[0] == "T"], [i for i in found if i[0] == "C"]
 
 
 def normalise(text: str) -> str:

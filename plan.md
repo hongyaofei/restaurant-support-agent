@@ -1,6 +1,6 @@
 # Development Plan: Restaurant Customer Support Agent
 
-**Version:** 2.9 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
+**Version:** 2.10 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
 
 ## 1. How this plan is used
 
@@ -184,7 +184,7 @@ All modules in this phase are plain Python using the standard library. Each step
   - adding an order ID or customer ID to a record appends a line and changes no earlier one;
   - two food-safety messages give two records.
 - **Verify:** unit tests; inspection of the log for append-only behaviour.
-- **Status:** Not started
+- **Status:** Done (2026-12-20)
 
 **2.8 Next-step advice**
 - **Do:** next-step sentence per issue category: ISS-2, ISS-3, replies R-7.
@@ -220,7 +220,7 @@ All modules in this phase are plain Python using the standard library. Each step
 - **Status:** In progress: provider decided; account, billing, spending limit and API key set up (2026-12-19); installation and smoke test not started.
 
 **3.2 Language-model wrapper and tool definitions**
-- **Do:** one function that calls the model, with its timeout and failure detection (OUT-3); tool schemas for order lookup, filtered retrieval, statistics, data-quality listing and food-safety escalation; a way for the model to report the issue categories; argument checks and dispatch, including LKP-4; finding the IDs in a message (`extract_ids` and `id_only` in `support_agent/lookup.py`). The replies to a failed call are built in step 3.3.
+- **Do:** one function that calls the model, with its timeout and failure detection (OUT-3); tool schemas for order lookup, filtered retrieval, statistics, data-quality listing and food-safety escalation; a way for the model to report the issue categories; argument checks and dispatch, including LKP-4; recognising an ID-only message (`id_only` in `support_agent/lookup.py`). The replies to a failed call are built in step 3.3.
 - **Where:** `support_agent/llm.py`, `support_agent/tools.py`, `tests/test_llm.py` (uses a stub in place of the model).
 - **Output:** the modules and tests.
 - **Done when:** the stub-driven tests cover every tool call path; a timeout, API error, refusal or truncated reply is returned as a model failure, never as an answer; an ID that does not appear in the current message is discarded.
@@ -360,3 +360,4 @@ All modules in this phase are plain Python using the standard library. Each step
 | 2026-12-20 | v2.7: step 2.4 completed; group order, zero counts and the file of each tool added to the design (1.3). |
 | 2026-12-20 | v2.8: step 2.5 completed. |
 | 2026-12-20 | v2.9: step 2.6 completed; the output check compares amounts only with amounts (design 1.4, requirements 1.6). |
+| 2026-12-20 | v2.10: step 2.7 completed; `extract_ids` was written there instead of in step 3.2, because the record needs it. |
