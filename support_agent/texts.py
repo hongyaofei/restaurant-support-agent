@@ -95,6 +95,12 @@ NOTE_TEXTS = {
         "zh": "有异常或缺失的记录共 {count} 条：",
         "en": "Records with unreliable or missing data: {count}",
     },
+    "amount_note": {  # R-5
+        "zh": "说明：订单总额为订单记录中的数值，不代表实际扣款金额；"
+              "数据中没有税、小费、配送费等费用明细。",
+        "en": "Note: the order total is the figure in the order record, not a confirmed charge. "
+              "The data has no breakdown such as tax, tip or delivery fee.",
+    },
 }
 
 # Names of filter conditions (R-10) and of columns left out of a result (N-8).

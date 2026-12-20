@@ -1,6 +1,6 @@
 # Design: Restaurant Customer Support Agent
 
-**Version:** 1.3 (approved) · **Date:** 2026-12-20
+**Version:** 1.4 (approved) · **Date:** 2026-12-20
 
 This document states **how** the agent is built. What it must and must not do is defined in `docs/requirements.md` and referred to here by rule ID. Data trust decisions are in `docs/data_validation_decisions.md`; the order of work is in `plan.md`.
 
@@ -117,7 +117,8 @@ All tools are read-only except `report_food_safety`, which only appends to its l
 
 1. Take order, customer and restaurant IDs (`T`, `C` or `R` followed by digits) out of the model's text. Each must appear in a model view of this turn.
 2. Take every remaining digit string, remove thousands separators and compare it as a number with those found in the model views. `1,234.50` matches `1234.5`, and `19.90` matches `19.9`.
-3. Dates and times are not parsed: their parts are compared as separate numbers.
+3. An amount, meaning a number written with `$` or a decimal point, is compared only with the amounts in the model views, which are the only values written with decimals there. `$29.00` is therefore not supported by a difference of 29 minutes, nor `12.00` by the month in `2026-12-02`.
+4. Dates and times are not parsed: their parts are compared as separate numbers.
 
 With no tool call there are no model views, so any number or ID in the reply is unsupported. The system prompt asks for no numbered lists, so that list markers are not taken for data. Text appended by code is not checked. Limits: KL-5 and KL-10.
 

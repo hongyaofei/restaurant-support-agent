@@ -6,8 +6,9 @@ about orders in Chinese or English, based only on the order records in
 or cancel an order.
 
 **Status:** in development. Data loading, the field-level trust checks, the
-data validation tool, order lookup, filtered retrieval, statistics and the
-data-quality listing are done. The agent itself cannot be run yet.
+data validation tool, order lookup, filtered retrieval, statistics, the
+data-quality listing and the output check are done. The agent itself cannot be
+run yet.
 
 ## Development
 
@@ -27,7 +28,8 @@ python3.13 -m venv .venv
     order), `filters.py` (orders matching a condition), `stats.py` (counts and
     totals), `quality.py` (records that cannot be fully relied on)
   - Shared code: `data.py` (loads the data and marks unreliable fields),
-    `texts.py` (fixed sentences in Chinese and English)
+    `texts.py` (fixed sentences in Chinese and English), `guard.py` (checks the
+    numbers and IDs in a reply)
 - `tests/`: automated tests; `reference.py` computes the expected answers
   separately from the agent
 - `tools/`: scripts run by a developer, not by the agent

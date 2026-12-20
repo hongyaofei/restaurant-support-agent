@@ -1,6 +1,6 @@
 # Requirements: Restaurant Customer Support Agent
 
-**Version:** 1.5 (approved) · **Date:** 2026-12-19
+**Version:** 1.6 (approved) · **Date:** 2026-12-20
 
 This document states **what the agent must and must not do**. It is the single source for rules and fixed reply texts. How they are implemented belongs in the design document, the order of work in `plan.md`, and the trust decisions on the data in `docs/data_validation_decisions.md`.
 
@@ -288,7 +288,7 @@ In R-12 and R-13, `{metric}` is 订单数 / Order count, 各状态订单数 / Or
 - **KL-2** The asker's words are written to local logs and sent to the language-model provider, and card numbers are not masked. **Do not enter payment details.**
 - **KL-3** Threats to personal safety are not recognised.
 - **KL-4** Food-safety detection can miss wording outside the keyword list, especially in other languages or if the model fails.
-- **KL-5** The output check confirms that a number or ID exists in the data, not that it is attached to the right field or order, and it does not check wording such as "delivered". Dates and times are checked number by number, so a wrong date made of numbers found elsewhere in the results also passes.
+- **KL-5** The output check confirms that a number or ID exists in the data, not that it is attached to the right field or order, and it does not check wording such as "delivered". Dates and times are checked number by number, so a wrong date made of numbers found elsewhere in the results also passes, and so does a quantity that equals part of a date ("12 minutes" when the month is 12). Amounts written with `$` or a decimal point are compared only with amounts.
 - **KL-6** Each food-safety message creates its own record, so one problem may be recorded more than once. A record lacks the order ID if the reply to R-8 contains anything besides an ID, or is a customer ID without exactly one order.
 - **KL-7** The log does not show which skill the model relied on.
 - **KL-8** The data ends at the snapshot time; later changes are not reflected.
@@ -325,3 +325,4 @@ Not part of this version.
 | 1.3 | 2026-12-19 | Statistics values are appended by code and not given to the model (STA-8, R-12, R-13) |
 | 1.4 | 2026-12-19 | Consistency audit: FLT-10 and STA-7 aligned with the content appended by code; data-quality listing and flag reasons added to the wording still to be fixed; FS-11 covers either kind of ID; a truncated reply counts as a model failure (OUT-3); R-8 use and AS-7 aligned; "later" added to the English R-2 to match the Chinese |
 | 1.5 | 2026-12-19 | Wording of the data notes and the data-quality listing added (N-1 to N-14) |
+| 1.6 | 2026-12-20 | KL-5: an amount is compared only with amounts |

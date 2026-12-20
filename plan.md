@@ -1,6 +1,6 @@
 # Development Plan: Restaurant Customer Support Agent
 
-**Version:** 2.8 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
+**Version:** 2.9 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
 
 ## 1. How this plan is used
 
@@ -168,7 +168,7 @@ All modules in this phase are plain Python using the standard library. Each step
 - **Output:** the module and tests.
 - **Done when:** a reply containing an invented number or ID is rejected, including a number taken only from the asker's message; numbers written in Arabic digits are compared by value, so a thousands separator or a trailing zero does not cause a rejection; no code path can write to the data file; the amount note is called for when a looked-up total appears in the reply and not otherwise.
 - **Verify:** tests with deliberately fabricated replies; checksum of the raw file unchanged after the full suite.
-- **Status:** Not started
+- **Status:** Done (2026-12-20)
 
 **2.7 Food-safety record (simulated)**
 - **Do:** food-safety record and keyword detector: FS-2, FS-5, FS-6, FS-9, with a keyword list covering the FS-1 categories, and the log side of adding an ID to a record (FS-8). The model signal arrives in step 3.2, and the handling of a turn in step 3.3.
@@ -336,7 +336,7 @@ All modules in this phase are plain Python using the standard library. Each step
 | 2026-12-19 | Each rule has one home: rules and fixed texts in the requirements, data trust in the validation document, implementation in the design, steps in this plan | steps 1.1, G1 |
 | 2026-12-19 | Data checks cover only the kinds of anomaly found in the dataset | `docs/data_validation_decisions.md`, KL-9 |
 | 2026-12-19 | Code appends everything that has to be exact: ID lists, filter conditions, statistics values, data notes and the data-quality listing | FLT-2, FLT-12, STA-8, DAT-10 |
-| 2026-12-19 | The output check compares numbers written in Arabic digits by value | OUT-1, design section 6 |
+| 2026-12-19 | The output check compares numbers written in Arabic digits by value, and amounts only with amounts | OUT-1, design section 6 |
 | 2026-12-19 | A customer ID also answers the request for an order number | FS-8 |
 | 2026-12-19 | One module holds the language rule and every fixed text | design section 2 |
 | 2026-12-19 | Model call: 30-second timeout, one retry, at most five tool rounds per turn; tests use `unittest` | design sections 5, 9, 10 |
@@ -359,3 +359,4 @@ All modules in this phase are plain Python using the standard library. Each step
 | 2026-12-19 | v2.6: step 2.3 completed; value matching and list order added to the design (1.2). |
 | 2026-12-20 | v2.7: step 2.4 completed; group order, zero counts and the file of each tool added to the design (1.3). |
 | 2026-12-20 | v2.8: step 2.5 completed. |
+| 2026-12-20 | v2.9: step 2.6 completed; the output check compares amounts only with amounts (design 1.4, requirements 1.6). |
