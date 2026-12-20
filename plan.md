@@ -1,6 +1,6 @@
 # Development Plan: Restaurant Customer Support Agent
 
-**Version:** 2.3 (2026-12-19) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
+**Version:** 2.4 (2026-12-19) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
 
 ## 1. How this plan is used
 
@@ -42,10 +42,10 @@ plan.md · README.md · .gitignore · requirements.txt (appears in step 3.1)
 **0.1 Data inspection and validation decisions**
 - **Do:** inspect the raw CSV, decide which fields are trusted, record the decisions and their reasons.
 - **Where:** `docs/data_validation_decisions.md`
-- **Output:** that document (draft v0.3).
+- **Output:** that document (v0.4).
 - **Done when:** every record-level decision has a stated reason; the trust standard is written down.
 - **Verify:** the figures quoted in the document are re-computed by the validation tool in step 2.1; on a mismatch, the cause is first traced against the raw CSV, and whichever is wrong (code or document) is corrected.
-- **Status:** Done (draft); figures pending re-verification.
+- **Status:** Done; figures confirmed by the validation tool (step 2.1).
 
 **0.2 Project cleanup and naming**
 - **Do:** rename the data file, remove superseded files, keep working material out of the public tree.
@@ -128,7 +128,7 @@ All modules in this phase are plain Python using the standard library. Each step
   - the raw file checksum is unchanged after the whole test run;
   - the report's figures agree with `docs/data_validation_decisions.md`; on a mismatch, the cause is first traced against the raw CSV, and whichever is wrong (code or document) is corrected.
 - **Verify:** unit tests; checksum comparison; diff of the tool output against the document.
-- **Status:** Not started
+- **Status:** Done (2026-12-19)
 
 **2.2 Order lookup**
 - **Do:** look up one order and compute its facts and data note: LKP-1, LKP-3, LKP-5, DAT-3, DAT-4, DAT-9, ANS-2, ANS-4, ORD-2, ORD-4, ORD-9. Start the fixed-text module, which picks the language and words the data notes.
@@ -355,3 +355,4 @@ All modules in this phase are plain Python using the standard library. Each step
 | 2026-12-19 | v2.1: step 1.3 carried out, waiting for approval; old requirements draft removed. |
 | 2026-12-19 | v2.2: step 1.3 completed. |
 | 2026-12-19 | v2.3, consistency audit (gate G1): turn-level food-safety and model-failure scenarios move from steps 2.7 and 3.2 to step 3.3; rule lists and completion checks of steps 2.2, 2.3, 2.4, 2.6, 3.4 and 5.2 aligned; decision log, open items and section 1 updated; earlier history condensed. |
+| 2026-12-19 | v2.4: step 2.1 completed; the figures in the data validation document are confirmed by the tool. |

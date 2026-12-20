@@ -1,11 +1,11 @@
 # Data Validation Findings and Decisions
 
 **Project:** Restaurant Customer Support Agent
-**Status:** Draft v0.3, basis for the Data Validation Report
+**Status:** v0.4, figures confirmed by the validation tool
 **Date:** 2026-12-18, updated 2026-12-19
 **Dataset:** `raw_data/restaurant_orders.csv` (101 rows, 14 columns). The file is never modified.
 
-**Provenance.** The checks were first run on the raw file on 2026-12-18. The handling decisions are recorded in Section 4. The script used was not saved, so these numbers are not yet reproducible by a third party: the checks are to be reimplemented as a reusable validation tool in a later phase, and the numbers must be reconfirmed when it first runs.
+**Provenance.** The checks were first run on the raw file on 2026-12-18. The handling decisions are recorded in Section 4. The figures were confirmed on 2026-12-19 with `tools/validate_data.py`, which anyone can run to reproduce them; its output is `docs/data_validation_report.md`.
 
 ---
 
@@ -54,7 +54,7 @@ Counts in this section are **raw rows** (101 rows, before the duplicate T10007 r
 | **B. Completeness** | Blank values | `order_id` blank in 1 row (line 73). `delivered_at` blank in 34 rows: 33 are expected (30 unfinished and 3 cancelled orders), **1 is unexpected** (T10005, status Delivered) |
 | **C. Format** | Value patterns | Order IDs: 3 rows `T` + 3 digits (T101–T103), 97 rows `T` + 5 digits, 1 blank. Amounts all have two decimals. Customer IDs `C` + 5 digits, store IDs `R` + 3 digits, `item_count` integer 1–9, all valid |
 | **D. Domain** | Categorical values | `order_status`: Delivered 67, Pending 11, Preparing 10, Out for Delivery 9, Cancelled 3, `Lost in Space` 1. `payment_status`: Paid 98, Voided 2, Refunded 1. `channel`: App 27, Web 27, POS 25, Phone 21, Fax 1. Store-to-city mapping is one-to-one and consistent |
-| **E. Range** | Amount limits | `order_total_usd` ranges from -12.00 (T10002, the only value at or below zero) to 219.51. `refunded_amount_usd` reaches 9999.99 (T10006), the only refund above its order total |
+| **E. Range** | Amount limits | `order_total_usd` ranges from -12.00 (T10002, the only value at or below zero) to 219.51. `refunded_amount_usd` reaches 9999.99 (T10006), the only refund above a valid order total |
 | **F. Key and duplicates** | Uniqueness | T10007 appears twice (lines 29 and 51) with **all 14 fields identical**. One row has no order ID (line 73). IDs T10001–T10096 are all present with no gaps, so the missing ID cannot be inferred from the sequence |
 | **G. Cross-field** | Consistency inside a row | Estimated time before order time: T10004 (line 88). Delivered time before order time: none. Status Delivered without delivered time: T10005 (line 62). Delivered time present but status not Delivered: T10001 (line 11). Refund above zero: T103 (order status Cancelled, payment status Refunded, 19.90, consistent) and T10006 (payment status Paid, 9999.99, inconsistent). Cancelled with Paid: none. Refunded with zero refund: none |
 

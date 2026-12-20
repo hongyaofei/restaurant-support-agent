@@ -1,0 +1,73 @@
+"""Expected values computed straight from the CSV file.
+
+This module must not import support_agent: it is the second calculation that
+the tests compare the package against.
+"""
+
+import csv
+from pathlib import Path
+
+CSV_PATH = Path(__file__).resolve().parent.parent / "raw_data" / "restaurant_orders.csv"
+
+KNOWN_STATUSES = {"Pending", "Preparing", "Out for Delivery", "Delivered", "Cancelled"}
+
+
+def raw_rows() -> list[dict[str, str]]:
+    with open(CSV_PATH, encoding="utf-8", newline="") as file:
+        header, *lines = list(csv.reader(file))
+    return [dict(zip(header, line)) for line in lines]
+
+
+def records() -> list[dict[str, str]]:
+    """Rows with exact copies removed."""
+    unique = []
+    for row in raw_rows():
+        if row not in unique:
+            unique.append(row)
+    return unique
+
+
+def key(row: dict[str, str]) -> str:
+    """Order ID, or the customer ID for a row without one."""
+    return row["order_id"] or row["customer_id"]
+
+
+def flagged_fields(row: dict[str, str]) -> set[str]:
+    fields = set()
+    if row["order_id"] == "":
+        fields.add("order_id")
+    if row["order_status"] not in KNOWN_STATUSES:
+        fields.add("order_status")
+    total = float(row["order_total_usd"])
+    if total < 0:
+        fields.add("order_total_usd")
+    if total >= 0 and float(row["refunded_amount_usd"]) > total:
+        fields.add("refunded_amount_usd")
+    # Timestamps share one fixed format, so text order is time order.
+    if row["estimated_delivery_at"] < row["order_created_at"]:
+        fields |= {"order_created_at", "estimated_delivery_at"}
+    if row["order_status"] == "Delivered" and row["delivered_at"] == "":
+        fields.add("delivered_at")
+    return fields
+
+
+def flags() -> dict[str, set[str]]:
+    return {key(row): fields for row in records() if (fields := flagged_fields(row))}
+
+
+def trusted_order_dates() -> list[str]:
+    return sorted(
+        row["order_created_at"][:10]
+        for row in records()
+        if "order_created_at" not in flagged_fields(row)
+    )
+
+
+def latest_recorded_time() -> str:
+    """Latest trusted time of something that actually happened."""
+    return max(
+        row[column]
+        for row in records()
+        for column in ("order_created_at", "delivered_at")
+        if column not in flagged_fields(row)
+    )

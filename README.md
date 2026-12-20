@@ -5,8 +5,19 @@ about orders in Chinese or English, based only on the order records in
 `raw_data/restaurant_orders.csv`. It is read-only: it cannot change, refund
 or cancel an order.
 
-**Status:** requirements and design are complete. Implementation has not
-started, so there is nothing to run yet.
+**Status:** in development. Data loading, the field-level trust checks and the
+data validation tool are done. The agent itself cannot be run yet.
+
+## Development
+
+Requires Python 3.13; no other packages are needed so far. From the project
+root:
+
+```
+python3.13 -m venv .venv
+.venv/bin/python -m unittest               # run the tests
+.venv/bin/python -m tools.validate_data    # regenerate the validation report
+```
 
 ## Documents
 
@@ -14,4 +25,6 @@ started, so there is nothing to run yet.
 - [Design](docs/design.md): modules, interfaces and test strategy
 - [Data validation decisions](docs/data_validation_decisions.md): which fields
   are trusted, and why
+- [Data validation report](docs/data_validation_report.md): generated check
+  results
 - [Development plan](plan.md): steps and progress
