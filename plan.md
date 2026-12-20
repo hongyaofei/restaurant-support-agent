@@ -1,6 +1,6 @@
 # Development Plan: Restaurant Customer Support Agent
 
-**Version:** 2.7 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
+**Version:** 2.8 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
 
 ## 1. How this plan is used
 
@@ -160,7 +160,7 @@ All modules in this phase are plain Python using the standard library. Each step
 - **Output:** the module and tests.
 - **Done when:** the listing equals the documented set (the six flagged records and the T10007 merge note), nothing more and nothing less.
 - **Verify:** compare with `docs/data_validation_decisions.md` and the reference.
-- **Status:** Not started
+- **Status:** Done (2026-12-20)
 
 **2.6 Hard limits and output check**
 - **Do:** read-only guarantee, output check and amount note: SAF-1, OUT-1, ORD-7 (note R-5). Limitation KL-5 applies. What happens after a failed check (OUT-2) is built in step 3.3.
@@ -358,3 +358,4 @@ All modules in this phase are plain Python using the standard library. Each step
 | 2026-12-19 | v2.5: step 2.2 completed; wording of the data notes agreed (requirements 1.5); finding IDs in a message assigned to step 3.2. |
 | 2026-12-19 | v2.6: step 2.3 completed; value matching and list order added to the design (1.2). |
 | 2026-12-20 | v2.7: step 2.4 completed; group order, zero counts and the file of each tool added to the design (1.3). |
+| 2026-12-20 | v2.8: step 2.5 completed. |

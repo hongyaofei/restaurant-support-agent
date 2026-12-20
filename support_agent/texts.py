@@ -91,6 +91,10 @@ NOTE_TEXTS = {
         "en": "This sum includes {id}, whose status is unreliable, "
               "so it is unknown whether it was cancelled.",
     },
+    "issue_listing": {  # N-14
+        "zh": "有异常或缺失的记录共 {count} 条：",
+        "en": "Records with unreliable or missing data: {count}",
+    },
 }
 
 # Names of filter conditions (R-10) and of columns left out of a result (N-8).
@@ -137,6 +141,8 @@ def render(note: Note, lang: str) -> str:
         return _flagged_record(note.params, lang)
     if note.kind == "stat_values":
         return _stat_values(note.params, lang)
+    if note.kind == "issue_listing":
+        return _issue_listing(note.params, lang)
     params = dict(note.params)
     if "amount" in params:
         params["amount"] = _amount(params["amount"])
@@ -155,6 +161,14 @@ def render(note: Note, lang: str) -> str:
         text = (f"{name} {params['group']}：{text}" if lang == "zh"
                 else f"{name.capitalize()} {params['group']}: {text}")
     return text
+
+
+def _issue_listing(params: dict, lang: str) -> str:
+    return "\n".join([
+        NOTE_TEXTS["issue_listing"][lang].format(count=params["count"]),
+        *[_flagged_record(record, lang) for record in params["flagged"]],
+        *[NOTE_TEXTS["merged"][lang].format(**order) for order in params["merged"]],
+    ])
 
 
 def _stat_values(params: dict, lang: str) -> str:
