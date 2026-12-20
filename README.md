@@ -13,11 +13,12 @@ itself cannot be run.
 
 ## Development
 
-Requires Python 3.13; no other packages are needed so far. From the project
-root:
+Requires Python 3.13. The only direct dependency is the model provider's SDK;
+`requirements.txt` pins it and the packages it needs. From the project root:
 
 ```
 python3.13 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m unittest               # run the tests
 .venv/bin/python -m tools.validate_data    # regenerate the validation report
 ```

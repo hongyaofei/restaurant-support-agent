@@ -1,6 +1,6 @@
 # Development Plan: Restaurant Customer Support Agent
 
-**Version:** 2.13 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
+**Version:** 2.14 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
 
 ## 1. How this plan is used
 
@@ -32,7 +32,7 @@ tools/                             data validation tool, evaluation runner
 tests/                             unit tests, independent reference, evaluation cases
 output/                            runtime output: escalation log and trace (not tracked)
 .venv/                             local virtual environment (not tracked)
-plan.md · README.md · .gitignore · requirements.txt (appears in step 3.1)
+plan.md · README.md · .gitignore · requirements.txt
 ```
 
 ## 3. Phases and steps
@@ -217,7 +217,7 @@ All modules in this phase are plain Python using the standard library. Each step
   - the SDK version is pinned in `requirements.txt`;
   - the provider and tier decision is recorded.
 - **Verify:** run the smoke test; scan the tree for credentials; confirm the spending limit on the account.
-- **Status:** In progress: provider decided; account, billing, spending limit and API key set up (2026-12-19); installation and smoke test not started.
+- **Status:** Done (2026-12-20): SDK 2.23.0 runs on Python 3.13.18; the smoke test returned a reply from the Haiku 5.5 model.
 
 **3.2 Language-model wrapper and tool definitions**
 - **Do:** one function that calls the model, with its timeout and failure detection (OUT-3); tool schemas for order lookup, filtered retrieval, statistics, data-quality listing and food-safety escalation; a way for the model to report the issue categories; argument checks and dispatch, including LKP-4; recognising an ID-only message (`id_only` in `support_agent/lookup.py`). The replies to a failed call are built in step 3.3.
@@ -340,6 +340,7 @@ All modules in this phase are plain Python using the standard library. Each step
 | 2026-12-19 | A customer ID also answers the request for an order number | FS-8 |
 | 2026-12-19 | One module holds the language rule and every fixed text | design section 2 |
 | 2026-12-19 | Model call: 30-second timeout, one retry, at most five tool rounds per turn; tests use `unittest` | design sections 5, 9, 10 |
+| 2026-12-20 | `requirements.txt` pins the SDK and all of its dependencies, so that a reinstall gives the tested versions | step 3.1 |
 
 ## 5. Open items
 
@@ -364,3 +365,4 @@ All modules in this phase are plain Python using the standard library. Each step
 | 2026-12-20 | v2.11: step 2.8 completed. |
 | 2026-12-20 | v2.12: step 2.9 completed; all steps of Phase 2 are done, gate G2 is next. |
 | 2026-12-20 | v2.13: gate G2 passed. |
+| 2026-12-20 | v2.14: step 3.1 completed. |
