@@ -2,7 +2,8 @@
 
 from datetime import date
 
-from support_agent.data import STATUSES, Dataset, Note, Record, ToolResult, record_notes
+from support_agent.data import (
+    STATUSES, Dataset, Note, ToolResult, exclusion_notes, no_id_notes, record_notes)
 
 # Condition name -> column
 FIELDS = {
@@ -59,18 +60,3 @@ def filter_orders(dataset: Dataset, field: str, value: str) -> ToolResult:
 
     # The model gets no ID list: code appends it to the reply.
     return ToolResult({"field": field, "value": value, "count": len(matches)}, notes)
-
-
-def exclusion_notes(records: list[Record], column: str) -> list[Note]:
-    """One note per record left out because this column is not trusted."""
-    return [
-        Note("excluded", {"id": r.values["order_id"], "field": column, "raw": r.values[column]})
-        for r in records
-    ]
-
-
-def no_id_notes(records: list[Record]) -> list[Note]:
-    customers = [r.values["customer_id"] for r in records if not r.values["order_id"]]
-    if not customers:
-        return []
-    return [Note("no_id_record", {"count": len(customers), "customer": ", ".join(customers)})]

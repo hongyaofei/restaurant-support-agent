@@ -105,6 +105,21 @@ def record_notes(record: Record) -> list[Note]:
     return notes
 
 
+def exclusion_notes(records: list[Record], column: str) -> list[Note]:
+    """One note per record left out because this column is not trusted."""
+    return [
+        Note("excluded", {"id": r.values["order_id"], "field": column, "raw": r.values[column]})
+        for r in records
+    ]
+
+
+def no_id_notes(records: list[Record]) -> list[Note]:
+    customers = [r.values["customer_id"] for r in records if not r.values["order_id"]]
+    if not customers:
+        return []
+    return [Note("no_id_record", {"count": len(customers), "customer": ", ".join(customers)})]
+
+
 def load(path: Path = DATA_PATH) -> Dataset:
     with open(path, encoding="utf-8", newline="") as file:
         rows = list(csv.DictReader(file))

@@ -1,6 +1,6 @@
 # Development Plan: Restaurant Customer Support Agent
 
-**Version:** 2.6 (2026-12-19) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
+**Version:** 2.7 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
 
 ## 1. How this plan is used
 
@@ -152,7 +152,7 @@ All modules in this phase are plain Python using the standard library. Each step
 - **Output:** the module and tests.
 - **Done when:** every grouping matches the reference; group totals reconcile with global totals except where the data note names an exclusion; the values are returned as notes for code to append and are not in the model view.
 - **Verify:** reference comparison; reconciliation test.
-- **Status:** Not started
+- **Status:** Done (2026-12-20)
 
 **2.5 Data-quality listing**
 - **Do:** data-quality listing: DAT-10.
@@ -357,3 +357,4 @@ All modules in this phase are plain Python using the standard library. Each step
 | 2026-12-19 | v2.4: step 2.1 completed; the figures in the data validation document are confirmed by the tool. |
 | 2026-12-19 | v2.5: step 2.2 completed; wording of the data notes agreed (requirements 1.5); finding IDs in a message assigned to step 3.2. |
 | 2026-12-19 | v2.6: step 2.3 completed; value matching and list order added to the design (1.2). |
+| 2026-12-20 | v2.7: step 2.4 completed; group order, zero counts and the file of each tool added to the design (1.3). |

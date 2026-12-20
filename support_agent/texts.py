@@ -4,6 +4,7 @@ The wording is defined in section 6 of docs/requirements.md.
 """
 
 import re
+from decimal import Decimal
 
 from support_agent.data import Note
 
@@ -73,6 +74,23 @@ NOTE_TEXTS = {
         "en": "The data does not explain the `support_issue` label; "
               "it does not mean an issue was verified.",
     },
+    "stat_value": {  # R-12
+        "zh": "{metric}：{value}",
+        "en": "{metric}: {value}",
+    },
+    "stat_heading": {  # R-13
+        "zh": "{metric}（按{group}）：",
+        "en": "{metric} by {group}:",
+    },
+    "cancelled_in_sum": {  # N-12
+        "zh": "合计中包含已取消订单 {count} 个，共 {amount}。",
+        "en": "Cancelled orders in this sum: {count}, totalling {amount}.",
+    },
+    "unknown_status_in_sum": {  # N-13
+        "zh": "合计中包含 {id}，其状态异常，无法知道是否已取消。",
+        "en": "This sum includes {id}, whose status is unreliable, "
+              "so it is unknown whether it was cancelled.",
+    },
 }
 
 # Names of filter conditions (R-10) and of columns left out of a result (N-8).
@@ -84,7 +102,24 @@ FIELD_NAMES = {
     "label": {"zh": "`support_issue` 标签", "en": "`support_issue` label"},
     "date": {"zh": "下单日期", "en": "order date"},
     "order_status": {"zh": "订单状态", "en": "status"},
+    "order_total_usd": {"zh": "订单总额", "en": "order total"},
+    "refunded_amount_usd": {"zh": "退款金额", "en": "refund"},
     "order_created_at": {"zh": "下单时间", "en": "order time"},
+}
+
+METRIC_NAMES = {
+    "order_count": {"zh": "订单数", "en": "Order count"},
+    "status_counts": {"zh": "各状态订单数", "en": "Order count per status"},
+    "total_sum": {"zh": "订单总额合计", "en": "Sum of order totals"},
+    "refund_sum": {"zh": "退款合计", "en": "Sum of refunds"},
+}
+
+STATUS_NAMES_ZH = {
+    "Pending": "待处理",
+    "Preparing": "制作中",
+    "Out for Delivery": "配送中",
+    "Delivered": "已送达",
+    "Cancelled": "已取消",
 }
 
 
@@ -100,7 +135,11 @@ def language(message: str, previous: str | None = None) -> str:
 def render(note: Note, lang: str) -> str:
     if note.kind == "flagged_record":
         return _flagged_record(note.params, lang)
+    if note.kind == "stat_values":
+        return _stat_values(note.params, lang)
     params = dict(note.params)
+    if "amount" in params:
+        params["amount"] = _amount(params["amount"])
     if "field" in params:
         if params["field"] == "order_created_at":
             params["raw"] = _time(params["raw"])
@@ -109,7 +148,33 @@ def render(note: Note, lang: str) -> str:
         params["ids"] = ("、" if lang == "zh" else ", ").join(params["ids"])
     text = NOTE_TEXTS[note.kind][lang].format(**params)
     # With no ID to list, the colon goes too.
-    return text.rstrip("：: ") if note.kind == "id_list" else text
+    if note.kind == "id_list":
+        return text.rstrip("：: ")
+    if params.get("group"):
+        name = FIELD_NAMES[params["group_by"]][lang]
+        text = (f"{name} {params['group']}：{text}" if lang == "zh"
+                else f"{name.capitalize()} {params['group']}: {text}")
+    return text
+
+
+def _stat_values(params: dict, lang: str) -> str:
+    """One line for a global value; a heading and one line per group otherwise."""
+    metric = METRIC_NAMES[params["metric"]][lang]
+    lines = []
+    if params["group_by"] != "none":
+        lines.append(NOTE_TEXTS["stat_heading"][lang].format(
+            metric=metric, group=FIELD_NAMES[params["group_by"]][lang]))
+    for item in params["values"]:
+        value = item["value"]
+        if params["metric"] == "status_counts":
+            value = ("，" if lang == "zh" else ", ").join(
+                f"{STATUS_NAMES_ZH[status] if lang == 'zh' else status} {count}"
+                for status, count in value.items())
+        elif params["metric"] != "order_count":
+            value = _amount(value)
+        lines.append(NOTE_TEXTS["stat_value"][lang].format(
+            metric=item["group"] or metric, value=value))
+    return "\n".join(lines)
 
 
 def _flagged_record(params: dict, lang: str) -> str:
@@ -133,3 +198,8 @@ def _flagged_record(params: dict, lang: str) -> str:
 def _time(raw: str) -> str:
     """2026-12-04T23:10:00 -> 2026-12-04 23:10"""
     return raw[:16].replace("T", " ")
+
+
+def _amount(value: str) -> str:
+    """11029.09 -> $11,029.09"""
+    return f"${Decimal(value):,.2f}"

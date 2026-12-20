@@ -104,3 +104,37 @@ def matching(column: str, value: str) -> list[str]:
         for row in records()
         if column not in flagged_fields(row) and column_value(row, column) == value
     ]
+
+
+def statistic(metric: str, group_column: str | None = None) -> dict:
+    """Expected value per group; the only key is None without grouping."""
+    result = {}
+    for row in records():
+        group = row[group_column] if group_column else None
+        flagged = flagged_fields(row)
+        if metric == "order_count":
+            result[group] = result.get(group, 0) + 1
+        elif metric == "status_counts":
+            counts = result.setdefault(group, dict.fromkeys(KNOWN_STATUSES, 0))
+            if "order_status" not in flagged:
+                counts[row["order_status"]] += 1
+        else:
+            column = {"total_sum": "order_total_usd", "refund_sum": "refunded_amount_usd"}[metric]
+            cents = 0 if column in flagged else _cents(row[column])
+            result[group] = result.get(group, 0) + cents
+    return result
+
+
+def cancelled_totals(group_column: str | None = None) -> dict:
+    """Number and cents of cancelled orders per group; empty groups are absent."""
+    result = {}
+    for row in records():
+        if row["order_status"] == "Cancelled":
+            group = row[group_column] if group_column else None
+            count, cents = result.get(group, (0, 0))
+            result[group] = (count + 1, cents + _cents(row["order_total_usd"]))
+    return result
+
+
+def _cents(amount: str) -> int:
+    return int(amount.replace(".", ""))

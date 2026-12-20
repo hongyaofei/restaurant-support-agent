@@ -35,9 +35,12 @@ class TextsTest(unittest.TestCase):
 
     def test_field_names_are_the_ones_in_the_requirements(self):
         document = REQUIREMENTS.read_text(encoding="utf-8")
-        for name, versions in texts.FIELD_NAMES.items():
+        for name, versions in (texts.FIELD_NAMES | texts.METRIC_NAMES).items():
             with self.subTest(name=name):
                 self.assertIn(f"{versions['zh']} / {versions['en']}", document)
+        for status, chinese in texts.STATUS_NAMES_ZH.items():
+            with self.subTest(status=status):
+                self.assertIn(f"{status} {chinese}", document)
 
 
 if __name__ == "__main__":

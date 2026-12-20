@@ -1,6 +1,6 @@
 # Design: Restaurant Customer Support Agent
 
-**Version:** 1.2 (approved) · **Date:** 2026-12-19
+**Version:** 1.3 (approved) · **Date:** 2026-12-20
 
 This document states **how** the agent is built. What it must and must not do is defined in `docs/requirements.md` and referred to here by rule ID. Data trust decisions are in `docs/data_validation_decisions.md`; the order of work is in `plan.md`.
 
@@ -71,7 +71,7 @@ class ToolResult:
 @dataclass(frozen=True)
 class Note:
     kind: str         # flagged_record, merged, excluded, no_id_record, date_coverage,
-                      # label_meaning, cancelled_in_sum, condition, id_list, stat_values,
+                      # label_meaning, cancelled_in_sum, unknown_status_in_sum, condition, id_list, stat_values,
                       # issue_listing
     params: dict
 ```
@@ -85,18 +85,18 @@ class Note:
 
 All tools are read-only except `report_food_safety`, which only appends to its log. No tool can change an order (SAF-1). A request with invalid arguments returns `{"error": ..., "allowed": [...]}` to the model. An unexpected exception is logged and handled as a model failure (OUT-3).
 
-| Tool | Input | Model view | Notes for code | Failure behaviour |
-|---|---|---|---|---|
-| `lookup_order` | `id` | One record: trusted values, `unavailable_fields`, computed facts. Or `choose` with order IDs. | Data note if flagged; merge note | `not_found`, with the ID that was looked up; `rejected` if the ID is not one of this message's lookup IDs (LKP-4) or there are several (LKP-6) |
-| `filter_orders` | `field`: status, channel, restaurant, city, label or date; `value` | `field`, `value`, `count`. **No ID list.** | Condition, ID list, exclusions, records without ID, merge, label meaning, date coverage, data notes of flagged orders | Unknown value: allowed values returned. Bad date: format returned |
-| `get_statistics` | `metric`: order_count, status_counts, total_sum or refund_sum; `group_by`: none, restaurant, channel or city | `metric`, `group_by`. **No values.** | Values (R-12, R-13), exclusions, merge, records without ID; cancelled portion for `total_sum` (STA-6) | Unknown metric or group: allowed values returned |
-| `list_data_issues` | none | Number of flagged records and of merges | The full listing (DAT-10) | — |
-| `report_issue` | `categories`: refund_or_billing, missing_or_wrong_item, not_received_or_late, food_quality, other | `{"noted": true}` | Next-step sentences (R-7) | Unknown category: allowed values returned |
-| `report_food_safety` | none | `{"recorded": true}`, **no case number** | R-6, and R-8 if needed | If the log cannot be written, the turn fails with R-3 and the error is logged |
+| Tool | File | Input | Model view | Notes for code | Failure behaviour |
+|---|---|---|---|---|---|
+| `lookup_order` | `lookup.py` | `id` | One record: trusted values, `unavailable_fields`, computed facts. Or `choose` with order IDs. | Data note if flagged; merge note | `not_found`, with the ID that was looked up; `rejected` if the ID is not one of this message's lookup IDs (LKP-4) or there are several (LKP-6) |
+| `filter_orders` | `filters.py` | `field`: status, channel, restaurant, city, label or date; `value` | `field`, `value`, `count`. **No ID list.** | Condition, ID list, exclusions, records without ID, merge, label meaning, date coverage, data notes of flagged orders | Unknown value: allowed values returned. Bad date: format returned |
+| `get_statistics` | `stats.py` | `metric`: order_count, status_counts, total_sum or refund_sum; `group_by`: none, restaurant, channel or city | `metric`, `group_by`. **No values.** | Values (R-12, R-13), exclusions, merge, records without ID; cancelled portion for `total_sum` (STA-6) | Unknown metric or group: allowed values returned |
+| `list_data_issues` | `quality.py` | none | Number of flagged records and of merges | The full listing (DAT-10) | — |
+| `report_issue` | `advice.py` | `categories`: refund_or_billing, missing_or_wrong_item, not_received_or_late, food_quality, other | `{"noted": true}` | Next-step sentences (R-7) | Unknown category: allowed values returned |
+| `report_food_safety` | `escalation.py` | none | `{"recorded": true}`, **no case number** | R-6, and R-8 if needed | If the log cannot be written, the turn fails with R-3 and the error is logged |
 
 `filter_orders` ignores case and surrounding spaces in `value`; otherwise the match is exact. Order IDs are listed in the order of the source file.
 
-`get_statistics` takes one metric per call so that the data note only mentions exclusions that affect what was asked.
+`get_statistics` takes one metric per call so that the data note only mentions exclusions that affect what was asked. Groups are sorted by name, and a status with no orders is listed with 0.
 
 ## 5. Flow of one turn
 
