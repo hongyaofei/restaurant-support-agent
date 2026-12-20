@@ -33,7 +33,8 @@ KEYWORDS_EN = {
     "foreign object": r"foreign objects?|hairs?|bugs?|insects?|(?:cock)?roach(?:es)?|flies|worms?"
                       r"|maggots?|glass|metal|pieces? of plastic|fingernails?",
     "contamination": r"contaminat\w*|mou?ld\w*|unsanitary",
-    "spoilage": r"spoil\w*|rotten|rancid|expired|gone bad|went bad|(?:smell\w*|tasted?) (?:bad|off)",
+    "spoilage": r"spoil\w*|rotten|rancid|expired|gone bad|went bad"
+                r"|(?:smell\w*|tasted?) (?:bad|off)",
     "undercooked": r"under-?cooked|uncooked|half[- ]cooked|raw|bloody|pink inside"
                    r"|(?:not|[a-z]+n't) (?:(?:fully|properly) )?cooked",
 }

@@ -25,10 +25,10 @@ The only third-party dependency is the model provider's SDK (Anthropic). Everyth
 | `support_agent/stats.py` | Counts and sums | `statistics(dataset, metric, group_by) -> ToolResult` | FR-3, STA |
 | `support_agent/quality.py` | Data-quality listing | `list_issues(dataset) -> ToolResult` | FR-4, DAT-10 |
 | `support_agent/guard.py` | Output check; decide whether the amount note applies | `check(reply, views) -> list of unsupported values`, `needs_amount_note(reply, totals)` | OUT-1, ORD-7, SAF-1 |
-| `support_agent/escalation.py` | Keyword match; append-only food-safety log | `keyword_match(text)`, `record(...) -> case, needs_id`, `supplement(case, ...)` | FR-5, FS |
+| `support_agent/escalation.py` | Keyword match; append-only food-safety log | `keyword_match(text)`, `record(...) -> case, needs_id`, `supplement(dataset, case, message, ...)` | FR-5, FS |
 | `support_agent/advice.py` | Next step for each issue category | `next_steps(categories) -> ToolResult` | FR-6, ISS-2, ISS-3 |
 | `support_agent/texts.py` | Detect the language; every fixed text and note in Chinese and English | `language(message, previous)`, `render(item, lang)` | ANS-2, ANS-4, ANS-5 |
-| `support_agent/trace.py` | Append trace events; the one function that writes to a log | `event(session, turn, kind, **data)` | FR-7, LOG |
+| `support_agent/trace.py` | Append trace events; the one function that writes to a log | `event(session, turn, event_name, **data)` | FR-7, LOG |
 | `support_agent/llm.py` | The only function that calls the model | `call(system, messages, tools) -> ModelResponse` or `ModelFailure` | OUT-3 |
 | `support_agent/tools.py` | Tool schemas; validate arguments and dispatch | `SCHEMAS`, `run(name, args, turn) -> ToolResult` | FR-1 to FR-6, LKP-4 |
 | `support_agent/agent.py` | One turn of the conversation; session state; load prompt and skills | `Agent.handle(message) -> reply` | FR-8, FS-11 |
@@ -71,8 +71,9 @@ class ToolResult:
 @dataclass(frozen=True)
 class Note:
     kind: str         # flagged_record, merged, excluded, no_id_record, date_coverage,
-                      # label_meaning, cancelled_in_sum, unknown_status_in_sum, condition, id_list, stat_values,
-                      # issue_listing, next_step
+                      # label_meaning, cancelled_in_sum, unknown_status_in_sum,
+                      # condition, id_list, stat_values, issue_listing, next_step,
+                      # amount_note
     params: dict
 ```
 

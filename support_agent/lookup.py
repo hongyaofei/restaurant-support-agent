@@ -7,8 +7,6 @@ from support_agent.data import SNAPSHOT, Dataset, Record, ToolResult, record_not
 
 UNFINISHED = ("Pending", "Preparing", "Out for Delivery")
 TIME_FIELDS = ("order_created_at", "estimated_delivery_at", "delivered_at")
-
-
 ID_TOKEN = re.compile(r"(?<![A-Za-z0-9])[TC][0-9]+(?![A-Za-z0-9])", re.IGNORECASE)
 
 

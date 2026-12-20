@@ -1,6 +1,6 @@
 # Development Plan: Restaurant Customer Support Agent
 
-**Version:** 2.12 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
+**Version:** 2.13 (2026-12-20) · **Living document:** updated whenever a step is completed or a technical decision is confirmed (see *Change history*).
 
 ## 1. How this plan is used
 
@@ -202,7 +202,7 @@ All modules in this phase are plain Python using the standard library. Each step
 - **Verify:** unit tests; inspect a sample log.
 - **Status:** Done (2026-12-20)
 
-**Gate G2:** the deterministic core reviewed before any language model is connected.
+**Gate G2:** the deterministic core reviewed before any language model is connected. Passed (2026-12-20).
 
 ### Phase 3 — Language-model layer
 
@@ -363,3 +363,4 @@ All modules in this phase are plain Python using the standard library. Each step
 | 2026-12-20 | v2.10: step 2.7 completed; `extract_ids` was written there instead of in step 3.2, because the record needs it. |
 | 2026-12-20 | v2.11: step 2.8 completed. |
 | 2026-12-20 | v2.12: step 2.9 completed; all steps of Phase 2 are done, gate G2 is next. |
+| 2026-12-20 | v2.13: gate G2 passed. |
